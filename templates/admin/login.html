@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0d12">
+  <title>Admin Login</title>
+  <link rel="stylesheet" href="/static/css/variables.css">
+  <link rel="stylesheet" href="/static/css/admin/dashboard.css">
+  <style>
+    /* ---------- Login page ---------- */
+    .login-page {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(255, 255, 255, 0.07), transparent 60%),
+        radial-gradient(700px 400px at 110% 110%, rgba(255, 255, 255, 0.05), transparent 60%),
+        var(--bg-dark, #0d0d12);
+      color: var(--text-main, #f4f4f4);
+    }
+
+    .login-wrap { width: 100%; max-width: 420px; }
+
+    .login-card {
+      background: var(--bg-card, #14141b);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+      border-radius: 18px;
+      padding: 2.25rem 1.9rem 1.9rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ----- Heading: bold name, centered, "Admin dashboard" below ----- */
+    .login-head {
+      text-align: center;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    }
+    .login-name {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+    }
+    .login-role {
+      margin: 0.4rem 0 0;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.6;
+    }
+
+    .login-sub {
+      margin: 0 0 1.4rem;
+      text-align: center;
+      opacity: 0.7;
+      font-size: 0.92rem;
+    }
+
+    /* ----- Fields ----- */
+    .login-field { margin-bottom: 1.1rem; }
+    .login-field label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      opacity: 0.8;
+    }
+    .login-field input {
+      width: 100%;
+      padding: 0.85rem 0.95rem;
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      color: inherit;
+      font: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .login-field input::placeholder { color: rgba(255, 255, 255, 0.35); }
+    .login-field input:focus {
+      border-color: rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+    }
+    /* keep browser autofill dark so text and the eye icon stay readable */
+    .login-field input:-webkit-autofill,
+    .login-field input:-webkit-autofill:hover,
+    .login-field input:-webkit-autofill:focus,
+    .login-field input:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #1b1b22 inset !important;
+      box-shadow: 0 0 0 1000px #1b1b22 inset !important;
+      -webkit-text-fill-color: #f4f4f4 !important;
+      caret-color: #f4f4f4;
+      border-color: var(--border, rgba(255, 255, 255, 0.25));
+      transition: background-color 9999s ease-in-out 0s;
+    }
+    .login-field input:-moz-autofill {
+      background-color: #1b1b22 !important;
+      color: #f4f4f4 !important;
+    }
+
+    .login-field input[aria-invalid="true"] {
+      border-color: #ff7a7a;
+      box-shadow: 0 0 0 3px rgba(255, 122, 122, 0.15);
+    }
+
+    .pw-row { position: relative; }
+    .pw-row input { padding-right: 3rem; }
+    .pw-row .pw-toggle {
+      position: absolute !important;
+      top: 50% !important;
+      right: 0.4rem !important;
+      left: auto !important;
+      transform: translateY(-50%) !important;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 8px;
+      background: transparent !important;
+      color: #f4f4f4 !important;
+      opacity: 0.8;
+      cursor: pointer;
+      z-index: 2;
+      box-shadow: none !important;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+    .pw-row .pw-toggle:hover,
+    .pw-row .pw-toggle:focus-visible {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.1) !important;
+      outline: none;
+    }
+    .pw-row .pw-toggle svg {
+      display: block;
+      width: 20px !important;
+      height: 20px !important;
+      flex: none;
+      fill: none !important;
+      stroke: currentColor !important;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .pw-row .pw-toggle .icon-eye-off { display: none; }
+    .pw-row .pw-toggle.is-visible .icon-eye { display: none; }
+    .pw-row .pw-toggle.is-visible .icon-eye-off { display: block; }
+
+    .caps-hint {
+      margin-top: 0.4rem;
+      font-size: 0.78rem;
+      color: #ffd27a;
+    }
+    .caps-hint[hidden] { display: none; }
+
+    .login-msg {
+      min-height: 1.3rem;
+      margin: 0.35rem 0 0.8rem;
+      font-size: 0.88rem;
+      text-align: center;
+      color: #ff7a7a;
+    }
+
+    /* ----- Buttons ----- */
+    .login-submit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border: 0;
+      border-radius: 10px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--bg-dark, #0d0d12);
+      background: var(--accent, #fff);
+      transition: box-shadow 0.25s ease, transform 0.1s ease, opacity 0.2s ease;
+    }
+    .login-submit:hover { box-shadow: 0 0 22px rgba(255, 255, 255, 0.35); }
+    .login-submit:active { transform: scale(0.99); }
+    .login-submit:disabled { opacity: 0.7; cursor: wait; box-shadow: none; }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(0, 0, 0, 0.25);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    .spinner[hidden] { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .login-back {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-top: 1.1rem;
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+      border-radius: 10px;
+      color: inherit;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+    .login-back:hover,
+    .login-back:focus-visible {
+      border-color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 0 18px rgba(255, 255, 255, 0.22);
+      outline: none;
+    }
+
+    /* shake the card on a failed login */
+    .login-card.shake { animation: shake 0.4s ease; }
+    @keyframes shake {
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .login-card.shake, .spinner { animation: none; }
+    }
+
+    @media (max-width: 420px) {
+      .login-card { padding: 1.75rem 1.25rem 1.5rem; }
+      .login-name { font-size: 1.45rem; }
+    }
+  </style>
+</head>
+<body class="login-page">
+  <main class="login-wrap">
+    <div class="login-card" id="loginCard">
+
+      <header class="login-head">
+        <h1 class="login-name">Jeeva Ponnuchamy</h1>
+        <p class="login-role">Admin dashboard</p>
+      </header>
+
+      <p class="login-sub">Log in to manage your site.</p>
+
+      <form id="loginForm" novalidate>
+        <div class="login-field">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="you@example.com"
+                 autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+        </div>
+
+        <div class="login-field">
+          <label for="password">Password</label>
+          <div class="pw-row">
+            <input id="password" type="password" placeholder="Your password"
+                   autocomplete="current-password" required>
+            <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">
+              <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5.5 19 1.5 12 1.5 12a19.6 19.6 0 0 1 4.6-5.4"/>
+                <path d="M9.9 5.2A10 10 0 0 1 12 5c6.5 0 10.5 7 10.5 7a19.5 19.5 0 0 1-2.6 3.5"/>
+                <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+                <path d="M3 3l18 18"/>
+              </svg>
+            </button>
+          </div>
+          <div class="caps-hint" id="capsHint" hidden>Caps Lock is on</div>
+        </div>
+
+        <div class="login-msg" id="msg" role="alert" aria-live="polite"></div>
+
+        <button type="submit" class="login-submit" id="loginBtn">
+          <span class="spinner" id="spinner" hidden></span>
+          <span id="loginLabel">Login</span>
+        </button>
+      </form>
+
+      <a class="login-back" href="/">&#8592; Back to site</a>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    /* show / hide password */
+    $('pwToggle').onclick = () => {
+      const show = $('password').type === 'password';
+      $('password').type = show ? 'text' : 'password';
+      $('pwToggle').classList.toggle('is-visible', show);
+      $('pwToggle').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      $('password').focus();
+    };
+
+    /* Caps Lock warning */
+    $('password').addEventListener('keyup', (e) => {
+      if (e.getModifierState) $('capsHint').hidden = !e.getModifierState('CapsLock');
+    });
+    $('password').addEventListener('blur', () => { $('capsHint').hidden = true; });
+
+    /* clear the error state as soon as the user types again */
+    ['email', 'password'].forEach((id) => {
+      $(id).addEventListener('input', () => {
+        $(id).removeAttribute('aria-invalid');
+        $('msg').textContent = '';
+      });
+    });
+
+    function setLoading(on) {
+      $('loginBtn').disabled = on;
+      $('spinner').hidden = !on;
+      $('loginLabel').textContent = on ? 'Logging in…' : 'Login';
+    }
+
+    function fail(message, field) {
+      $('msg').textContent = message;
+      if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
+      const card = $('loginCard');
+      card.classList.remove('shake');
+      void card.offsetWidth;            // restart the animation
+      card.classList.add('shake');
+    }
+
+    $('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if ($('loginBtn').disabled) return;
+
+      const email = $('email').value.trim();
+      const password = $('password').value;
+      $('msg').textContent = '';
+      $('email').removeAttribute('aria-invalid');
+      $('password').removeAttribute('aria-invalid');
+
+      if (!email) return fail('Please enter your email', $('email'));
+      if (!password) return fail('Please enter your password', $('password'));
+
+      setLoading(true);
+      try {
+        const r = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, password: password })
+        });
+        if (r.ok) {
+          window.location.href = '/admin/dashboard';
+          return;
+        }
+        $('password').value = '';
+        fail('Wrong email or password', $('password'));
+      } catch (err) {
+        fail('Network error. Check your connection and try again.');
+      }
+      setLoading(false);
+    };
+  </script>
+</body>
+</html>

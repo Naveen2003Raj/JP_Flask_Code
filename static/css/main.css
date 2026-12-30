@@ -1,7 +1,4 @@
-/* ============================================================
-   MAIN ENTRY POINT
-   ============================================================ */
-
+/* 
 @import url('./variables.css');
 @import url('./common.css');
 @import url('./navbar.css');
@@ -25,4 +22,9 @@
 html, body {
   overflow-x: hidden;
   max-width: 100%;
-}
+} */
+/* main.css - loads the stylesheets. Page-section styles are in sections.css. */
+@import url('./sections.css');
+@import url('./placeholder.css');
+@import url('./video.css');
+@import url('./podcast.css');

@@ -16,6 +16,445 @@
         rel="stylesheet">
 
     <script>document.documentElement.classList.add("js-typewrite-ready");</script>
+
+    <style>
+        /* ============================================================
+   WORKS PAGE: TABS, GRID, CARDS
+   ============================================================ */
+
+/* ---------- Category tabs + View More / View Less ---------- */
+.works-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 3rem;
+}
+.work-modal-close {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    margin: 0.75rem 0.75rem -50px auto;  /* right-aligned, overlaps the image */
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.work-modal-close:hover {
+    background: rgba(0, 0, 0, 0.85);
+    border-color: #fff;
+}
+
+.work-modal-close:focus-visible {
+    outline: 2px solid var(--accent-light, #d4a35a);
+    outline-offset: 2px;
+}
+
+/* unused leftover image in the modal markup */
+.work-modal-bg { display: none; }
+.works-filter-bar .tab-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    padding: 0.75rem 1.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+}
+
+.works-filter-bar .tab-btn:hover {
+    color: var(--text-main);
+    border-color: var(--border-accent);
+}
+
+.works-filter-bar .tab-btn.active {
+    color: var(--bg-dark);
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.works-filter-bar:not(.show-all) .extra-tab { display: none; }
+.works-filter-bar .works-view-toggle { border-style: dashed; }
+
+/* ---------- Grid: one card stays one card ---------- */
+.works-section .works-grid-full {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 2rem;
+    justify-content: start;
+    align-items: stretch;
+}
+
+/* ---------- Card ---------- */
+.works-section .work-item-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.works-section .work-item-card:hover {
+    border-color: var(--border-accent);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+}
+
+.works-section .work-item-card.wc-hidden { display: none !important; }
+
+.work-media-preview {
+    aspect-ratio: 16 / 10;
+    background: #000;
+    overflow: hidden;
+}
+
+.work-media-preview img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform 0.7s ease;
+}
+
+.work-item-card:hover .work-media-preview img { transform: scale(1.05); }
+
+.work-item-body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    padding: 1.5rem;
+}
+
+.work-item-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+}
+
+.work-item-badge {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.7rem;
+    border-radius: var(--radius-full);
+}
+
+.work-item-year {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-dim);
+}
+
+.work-item-title {
+    font-size: 1.25rem;
+    line-height: 1.4;
+    margin-bottom: 0.5rem;
+    color: var(--text-main);
+}
+
+.work-item-desc {
+    flex-grow: 1;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+
+.work-item-footer {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+/* ---------- Buttons (no arrows) ---------- */
+.work-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.work-action-btn:hover {
+    background: var(--accent);
+    color: var(--bg-dark);
+    border-color: var(--accent);
+}
+
+.work-action-btn::before,
+.work-action-btn::after { content: none !important; }
+
+@media (max-width: 768px) {
+    .works-section .works-grid-full { gap: 1.5rem; }
+    .works-filter-bar { gap: 0.5rem; margin-bottom: 2.5rem; }
+    .works-filter-bar .tab-btn { font-size: 0.65rem; padding: 0.65rem 0.85rem; }
+}
+        /* Short preview on API cards; full text opens in the modal */
+        .work-item-card[data-api-work] .work-item-desc,
+        .work-item-card[data-api-book] .work-item-desc {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Book card extras */
+        .work-item-author {
+            margin: 0.15rem 0 0.4rem;
+            opacity: 0.85;
+            font-size: 0.95rem;
+        }
+
+        .work-item-tagline {
+            margin: 0 0 0.6rem;
+            font-style: italic;
+            opacity: 0.75;
+            font-size: 0.92rem;
+        }
+
+        /* ============================================================
+           IMAGE CAROUSEL
+           Used on a card (and in the details modal) whenever an item
+           has MORE THAN ONE image. One image = a plain picture.
+           Slides: arrows, dots, swipe on phones. First image = cover.
+           ============================================================ */
+        .wc-carousel {
+            position: relative;
+        }
+
+        .wc-track {
+            display: flex;
+            height: 100%;
+            transition: transform 0.45s ease;
+        }
+
+        .wc-track img {
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: none !important;     /* no hover zoom inside a carousel */
+        }
+
+        .wc-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 1;                      /* always visible */
+    transition: background 0.25s ease;
+}
+
+        
+
+        .wc-btn:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .wc-btn[hidden] {
+            display: none !important;
+        }
+
+        .wc-prev { left: 0.6rem; }
+        .wc-next { right: 0.6rem; }
+
+        /* phones have no hover: keep the arrows visible */
+        
+
+        .wc-dots {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0.6rem;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .wc-dot {
+            width: 7px;
+            height: 7px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.45);
+            cursor: pointer;
+            transition: transform 0.25s ease, background 0.25s ease;
+        }
+
+        .wc-dot.active {
+            background: #fff;
+            transform: scale(1.3);
+        }
+
+        /* Details modal for API cards */
+        .work-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+        }
+
+        .work-modal[hidden] {
+            display: none;
+        }
+
+        .work-modal-box {
+            position: relative;
+            width: 100%;
+            max-width: 720px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 16px;
+            background: var(--bg-secondary, #15151b);
+            color: var(--text-primary, #f4f4f4);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+        }
+
+        .work-modal-close { z-index: 5; }
+
+        .work-modal-media {
+            position: relative;
+        }
+
+        /* arrows in the modal are always visible */
+        .work-modal-media .wc-btn {
+            opacity: 1;
+        }
+
+        .work-modal-img {
+            display: block;
+            width: 100%;
+            max-height: 340px;
+            object-fit: cover;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .work-modal-thumbs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.75rem 1.75rem 0;
+        }
+
+        .work-modal-thumbs[hidden] {
+            display: none;
+        }
+
+        .work-modal-thumbs img {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            opacity: 0.6;
+            border: 2px solid transparent;
+        }
+
+        .work-modal-thumbs img.active {
+            opacity: 1;
+            border-color: var(--accent-light, #d4a35a);
+        }
+
+        .work-modal-body {
+            padding: 1.5rem 1.75rem 1.75rem;
+        }
+
+        .work-modal-title {
+            margin: 0.75rem 0 0.4rem;
+            font-size: 1.6rem;
+            line-height: 1.3;
+        }
+
+        .work-modal-author {
+            margin: 0 0 0.35rem;
+            opacity: 0.85;
+        }
+
+        .work-modal-tagline {
+            margin: 0 0 0.75rem;
+            font-style: italic;
+            opacity: 0.75;
+        }
+
+        .work-modal-price {
+            margin: 0 0 1rem;
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+
+        .work-modal-author[hidden],
+        .work-modal-tagline[hidden],
+        .work-modal-price[hidden] {
+            display: none;
+        }
+
+        .work-modal-desc {
+            margin: 0 0 1.25rem;
+            line-height: 1.8;
+            white-space: pre-line;
+        }
+        .work-action-btn[hidden],
+.work-modal-link[hidden] {
+    display: none !important;
+}
+    </style>
 </head>
 
 <body>
@@ -24,7 +463,7 @@
     <div class="bg-glow"></div>
 
     <!-- NAVBAR -->
- {% include "partials/navbar.html" %}
+    {% include "partials/navbar.html" %}
 
     <!-- PAGE HERO -->
     <section class="works-hero" data-typewrite-group data-i18n-section="worksPage.hero">
@@ -51,7 +490,6 @@
         </div>
     </section>
 
-    <!-- WORKS CATALOG & FILTERS -->
     <!-- =========================================================
      WORKS PAGE
      ========================================================= -->
@@ -60,868 +498,16 @@
 
         <div class="container">
 
-            <!-- =================================================
-             WORKS HEADER
-             ================================================= -->
+            <!-- CATEGORY TABS (built by the script; each tab types its own label) -->
+            <div class="works-filter-bar reveal-up" data-works-tabs></div>
 
-
-
-
-            <!-- =================================================
-             CATEGORY TABS
-             ================================================= -->
-
-            <div class="works-filter-bar reveal-up" data-typewrite-group data-i18n-section="worksPage.tabs"
-                data-works-tabs>
-
-                <button type="button" class="tab-btn active" data-work-filter="photography">
-                    <span data-typewrite data-key="photography"></span>
-                </button>
-
-                <button type="button" class="tab-btn" data-work-filter="videography">
-                    <span data-typewrite data-key="videography"></span>
-                </button>
-
-                <button type="button" class="tab-btn" data-work-filter="scriptwriter">
-                    <span data-typewrite data-key="scriptwriter"></span>
-                </button>
-
-                <button type="button" class="tab-btn" data-work-filter="judge">
-                    <span data-typewrite data-key="judge"></span>
-                </button>
-
-                <button type="button" class="tab-btn" data-work-filter="guest-lecture">
-                    <span data-typewrite data-key="guestLecture"></span>
-                </button>
-
-                <button type="button" class="tab-btn" data-work-filter="dialogue-writer">
-                    <span data-typewrite data-key="dialogueWriter"></span>
-                </button>
-
-                <button type="button" class="tab-btn" data-work-filter="books">
-                    <span data-typewrite data-key="books"></span>
-                </button>
-
-                <button type="button" class="tab-btn" data-work-filter="short-film">
-                    <span data-typewrite data-key="shortFilm"></span>
-                </button>
-
-                <button type="button" class="tab-btn" data-work-filter="article">
-                    <span data-typewrite data-key="article"></span>
-                </button>
-
-                <button type="button" class="tab-btn" data-work-filter="poem">
-                    <span data-typewrite data-key="poem"></span>
-                </button>
-
-                <button type="button" class="tab-btn works-view-all-btn" data-w-view-toggle>
-
-                    <span data-typewrite data-key="viewAll" data-w-view-label="all"></span>
-
-                    <span data-typewrite data-key="viewLess" data-w-view-label="less" hidden></span>
-
-                </button>
-
-            </div>
-
-
-            <!-- =================================================
-             WORKS GRID
-             ================================================= -->
-
-
+            <!-- WORKS GRID -->
             <div class="works-grid-full" data-works-grid>
 
                 <!-- =================================================
-         PHOTOGRAPHY
-         ================================================= -->
-
-                <article class="work-item-card reveal-left" data-work-category="photography"
-                    data-work-card="photography" data-typewrite-group data-i18n-section="worksPage.cards.photography">
-
-                    <div class="work-media-preview">
-
-                        <img src="https://images.unsplash.com/photo-1452780212940-6f5c0d14d848?w=800&h=1000&q=80&auto=format&fit=crop"
-                            alt="Photography" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://picsum.photos/seed/photography/800/1000';">
-
-                    </div>
-
-                    <div class="work-item-body">
-
-                        <div class="work-item-meta">
-
-                            <span class="work-item-badge" data-typewrite data-key="badge">
-                            </span>
-
-                            <span class="work-item-year" data-typewrite data-key="year">
-                            </span>
-
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title">
-                        </h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description">
-                        </p>
-
-                        <div class="work-item-footer">
-
-                            <button type="button" class="work-action-btn" data-work-details="photography" data-typewrite
-                                data-key="action">
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-
-                <!-- =================================================
-         VIDEOGRAPHY
-         ================================================= -->
-
-                <article class="work-item-card reveal-right" data-work-category="videography"
-                    data-work-card="videography" data-typewrite-group data-i18n-section="worksPage.cards.videography">
-
-                    <div class="work-media-preview">
-
-                        <img src="https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?w=800&h=1000&q=80&auto=format&fit=crop"
-                            alt="Videography" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://picsum.photos/seed/videography/800/1000';">
-
-                    </div>
-
-                    <div class="work-item-body">
-
-                        <div class="work-item-meta">
-
-                            <span class="work-item-badge" data-typewrite data-key="badge">
-                            </span>
-
-                            <span class="work-item-year" data-typewrite data-key="year">
-                            </span>
-
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title">
-                        </h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description">
-                        </p>
-
-                        <div class="work-item-footer">
-
-                            <button type="button" class="work-action-btn" data-work-details="videography" data-typewrite
-                                data-key="action">
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-
-                <!-- =================================================
-         SCRIPTWRITER
-         ================================================= -->
-
-                <article class="work-item-card reveal-left" data-work-category="scriptwriter"
-                    data-work-card="scriptwriter" data-typewrite-group data-i18n-section="worksPage.cards.scriptwriter">
-
-                    <div class="work-media-preview">
-
-                        <img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800&h=1000&q=80&auto=format&fit=crop"
-                            alt="Scriptwriter" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://picsum.photos/seed/scriptwriter/800/1000';">
-
-                    </div>
-
-                    <div class="work-item-body">
-
-                        <div class="work-item-meta">
-
-                            <span class="work-item-badge" data-typewrite data-key="badge">
-                            </span>
-
-                            <span class="work-item-year" data-typewrite data-key="year">
-                            </span>
-
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title">
-                        </h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description">
-                        </p>
-
-                        <div class="work-item-footer">
-
-                            <button type="button" class="work-action-btn" data-work-details="scriptwriter"
-                                data-typewrite data-key="action">
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-
-                <!-- =================================================
-         JUDGE
-         ================================================= -->
-
-                <article class="work-item-card reveal-right" data-work-category="judge" data-work-card="judge"
-                    data-typewrite-group data-i18n-section="worksPage.cards.judge">
-
-                    <div class="work-media-preview">
-
-                        <img src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=800&h=1000&q=80&auto=format&fit=crop"
-                            alt="Judge" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://picsum.photos/seed/judge/800/1000';">
-
-                    </div>
-
-                    <div class="work-item-body">
-
-                        <div class="work-item-meta">
-
-                            <span class="work-item-badge" data-typewrite data-key="badge">
-                            </span>
-
-                            <span class="work-item-year" data-typewrite data-key="year">
-                            </span>
-
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title">
-                        </h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description">
-                        </p>
-
-                        <div class="work-item-footer">
-
-                            <button type="button" class="work-action-btn" data-work-details="judge" data-typewrite
-                                data-key="action">
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-
-                <!-- =================================================
-         GUEST LECTURE
-         ================================================= -->
-
-                <article class="work-item-card yt-video-card" data-work-category="guest-lecture"
-                    data-work-card="guestLecture1" data-yt-id="j-HgMCENPq4" data-typewrite-group
-                    data-i18n-section="worksPage.cards.guestLecture1">
-
-                    <div class="work-media-preview">
-                        <img class="yt-thumb" src="https://img.youtube.com/vi/j-HgMCENPq4/hqdefault.jpg"
-                            alt="YouTube video" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&h=360&q=80&auto=format&fit=crop';">
-
-                        <div class="play-overlay-icon">
-                            <div class="play-btn-circle">▶</div>
-                        </div>
-                    </div>
-
-                    <div class="work-item-body">
-
-                        <div class="work-item-meta">
-                            <span class="work-item-badge" data-typewrite data-key="badge">
-                            </span>
-
-                            <span class="work-item-year" data-typewrite data-key="year">
-                            </span>
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title">
-                        </h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description">
-                        </p>
-
-                        <div class="work-item-footer">
-                            <a class="work-action-btn" href="/video?v=j-HgMCENPq4&cat=playlists" data-typewrite
-                                data-key="action">
-                            </a>
-                        </div>
-
-                    </div>
-
-                </article>
-                <!-- Guest Lecture 2 -->
-                <article class="work-item-card yt-video-card" data-work-category="guest-lecture"
-                    data-work-card="guestLecture2" data-yt-id="egIg85yb4M4" data-typewrite-group
-                    data-i18n-section="worksPage.cards.guestLecture2">
-
-                    <div class="work-media-preview">
-                        <img class="yt-thumb" src="https://img.youtube.com/vi/egIg85yb4M4/hqdefault.jpg"
-                            alt="YouTube video" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&h=360&q=80&auto=format&fit=crop';">
-
-                        <div class="play-overlay-icon">
-                            <div class="play-btn-circle">▶</div>
-                        </div>
-                    </div>
-
-                    <div class="work-item-body">
-                        <div class="work-item-meta">
-                            <span class="work-item-badge" data-typewrite data-key="badge"></span>
-                            <span class="work-item-year" data-typewrite data-key="year"></span>
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title"></h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description"></p>
-
-                        <div class="work-item-footer">
-                            <a class="work-action-btn" href="/video?v=egIg85yb4M4&cat=playlists" data-typewrite
-                                data-key="action">
-                            </a>
-                        </div>
-                    </div>
-
-                </article>
-
-
-                <!-- Guest Lecture 3 -->
-                <article class="work-item-card yt-video-card" data-work-category="guest-lecture"
-                    data-work-card="guestLecture3" data-yt-id="PhNgHP73Jqw" data-typewrite-group
-                    data-i18n-section="worksPage.cards.guestLecture3">
-
-                    <div class="work-media-preview">
-                        <img class="yt-thumb" src="https://img.youtube.com/vi/PhNgHP73Jqw/hqdefault.jpg"
-                            alt="YouTube video" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&h=360&q=80&auto=format&fit=crop';">
-
-                        <div class="play-overlay-icon">
-                            <div class="play-btn-circle">▶</div>
-                        </div>
-                    </div>
-
-                    <div class="work-item-body">
-                        <div class="work-item-meta">
-                            <span class="work-item-badge" data-typewrite data-key="badge"></span>
-                            <span class="work-item-year" data-typewrite data-key="year"></span>
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title"></h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description"></p>
-
-                        <div class="work-item-footer">
-                            <a class="work-action-btn" href="/video?v=PhNgHP73Jqw&cat=playlists" data-typewrite
-                                data-key="action">
-                            </a>
-                        </div>
-                    </div>
-
-                </article>
-
-
-                <!-- Guest Lecture 4 -->
-                <article class="work-item-card yt-video-card" data-work-category="guest-lecture"
-                    data-work-card="guestLecture4" data-yt-id="zZvRrGuzgPQ" data-typewrite-group
-                    data-i18n-section="worksPage.cards.guestLecture4">
-
-                    <div class="work-media-preview">
-                        <img class="yt-thumb" src="https://img.youtube.com/vi/zZvRrGuzgPQ/hqdefault.jpg"
-                            alt="YouTube video" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&h=360&q=80&auto=format&fit=crop';">
-
-                        <div class="play-overlay-icon">
-                            <div class="play-btn-circle">▶</div>
-                        </div>
-                    </div>
-
-                    <div class="work-item-body">
-                        <div class="work-item-meta">
-                            <span class="work-item-badge" data-typewrite data-key="badge"></span>
-                            <span class="work-item-year" data-typewrite data-key="year"></span>
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title"></h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description"></p>
-
-                        <div class="work-item-footer">
-                            <a class="work-action-btn" href="/video?v=zZvRrGuzgPQ&cat=playlists" data-typewrite
-                                data-key="action">
-                            </a>
-                        </div>
-                    </div>
-
-                </article>
-
-
-                <!-- Guest Lecture 5 -->
-                <article class="work-item-card yt-video-card" data-work-category="guest-lecture"
-                    data-work-card="guestLecture5" data-yt-id="inANpNi6kLc" data-typewrite-group
-                    data-i18n-section="worksPage.cards.guestLecture5">
-
-                    <div class="work-media-preview">
-                        <img class="yt-thumb" src="https://img.youtube.com/vi/inANpNi6kLc/hqdefault.jpg"
-                            alt="YouTube video" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&h=360&q=80&auto=format&fit=crop';">
-
-                        <div class="play-overlay-icon">
-                            <div class="play-btn-circle">▶</div>
-                        </div>
-                    </div>
-
-                    <div class="work-item-body">
-                        <div class="work-item-meta">
-                            <span class="work-item-badge" data-typewrite data-key="badge"></span>
-                            <span class="work-item-year" data-typewrite data-key="year"></span>
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title"></h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description"></p>
-
-                        <div class="work-item-footer">
-                            <a class="work-action-btn" href="/video?v=inANpNi6kLc&cat=playlists" data-typewrite
-                                data-key="action">
-                            </a>
-                        </div>
-                    </div>
-
-                </article>
-
-
-                <!-- Guest Lecture 6 -->
-                <article class="work-item-card yt-video-card" data-work-category="guest-lecture"
-                    data-work-card="guestLecture6" data-yt-id="gl07CLm_P5s" data-typewrite-group
-                    data-i18n-section="worksPage.cards.guestLecture6">
-
-                    <div class="work-media-preview">
-                        <img class="yt-thumb" src="https://img.youtube.com/vi/gl07CLm_P5s/hqdefault.jpg"
-                            alt="YouTube video" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&h=360&q=80&auto=format&fit=crop';">
-
-                        <div class="play-overlay-icon">
-                            <div class="play-btn-circle">▶</div>
-                        </div>
-                    </div>
-
-                    <div class="work-item-body">
-                        <div class="work-item-meta">
-                            <span class="work-item-badge" data-typewrite data-key="badge"></span>
-                            <span class="work-item-year" data-typewrite data-key="year"></span>
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title"></h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description"></p>
-
-                        <div class="work-item-footer">
-                            <a class="work-action-btn" href="/video?v=gl07CLm_P5s&cat=playlists" data-typewrite
-                                data-key="action">
-                            </a>
-                        </div>
-                    </div>
-
-                </article>
-
-
-                <!-- Guest Lecture 7 -->
-                <article class="work-item-card yt-video-card" data-work-category="guest-lecture"
-                    data-work-card="guestLecture7" data-yt-id="TpszDRnEsYw" data-typewrite-group
-                    data-i18n-section="worksPage.cards.guestLecture7">
-
-                    <div class="work-media-preview">
-                        <img class="yt-thumb" src="https://img.youtube.com/vi/TpszDRnEsYw/hqdefault.jpg"
-                            alt="YouTube video" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&h=360&q=80&auto=format&fit=crop';">
-
-                        <div class="play-overlay-icon">
-                            <div class="play-btn-circle">▶</div>
-                        </div>
-                    </div>
-
-                    <div class="work-item-body">
-                        <div class="work-item-meta">
-                            <span class="work-item-badge" data-typewrite data-key="badge"></span>
-                            <span class="work-item-year" data-typewrite data-key="year"></span>
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title"></h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description"></p>
-
-                        <div class="work-item-footer">
-                            <a class="work-action-btn" href="/video?v=TpszDRnEsYw&cat=playlists" data-typewrite
-                                data-key="action">
-                            </a>
-                        </div>
-                    </div>
-
-                </article>
-
-
-                <!-- Guest Lecture 8 -->
-                <article class="work-item-card yt-video-card" data-work-category="guest-lecture"
-                    data-work-card="guestLecture8" data-yt-id="Nm5fGpUkvW4" data-typewrite-group
-                    data-i18n-section="worksPage.cards.guestLecture8">
-
-                    <div class="work-media-preview">
-                        <img class="yt-thumb" src="https://img.youtube.com/vi/Nm5fGpUkvW4/hqdefault.jpg"
-                            alt="YouTube video" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&h=360&q=80&auto=format&fit=crop';">
-
-                        <div class="play-overlay-icon">
-                            <div class="play-btn-circle">▶</div>
-                        </div>
-                    </div>
-
-                    <div class="work-item-body">
-                        <div class="work-item-meta">
-                            <span class="work-item-badge" data-typewrite data-key="badge"></span>
-                            <span class="work-item-year" data-typewrite data-key="year"></span>
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title"></h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description"></p>
-
-                        <div class="work-item-footer">
-                            <a class="work-action-btn" href="/video?v=Nm5fGpUkvW4&cat=playlists" data-typewrite
-                                data-key="action">
-                            </a>
-                        </div>
-                    </div>
-
-                </article>
-
-
-                <!-- Guest Lecture 9 -->
-                <article class="work-item-card yt-video-card" data-work-category="guest-lecture"
-                    data-work-card="guestLecture9" data-yt-id="tgc9QklDXx8" data-typewrite-group
-                    data-i18n-section="worksPage.cards.guestLecture9">
-
-                    <div class="work-media-preview">
-                        <img class="yt-thumb" src="https://img.youtube.com/vi/tgc9QklDXx8/hqdefault.jpg"
-                            alt="YouTube video" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&h=360&q=80&auto=format&fit=crop';">
-
-                        <div class="play-overlay-icon">
-                            <div class="play-btn-circle">▶</div>
-                        </div>
-                    </div>
-
-                    <div class="work-item-body">
-                        <div class="work-item-meta">
-                            <span class="work-item-badge" data-typewrite data-key="badge"></span>
-                            <span class="work-item-year" data-typewrite data-key="year"></span>
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title"></h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description"></p>
-
-                        <div class="work-item-footer">
-                            <a class="work-action-btn" href="/video?v=tgc9QklDXx8&cat=playlists" data-typewrite
-                                data-key="action">
-                            </a>
-                        </div>
-                    </div>
-
-                </article>
-
-
-                <!-- Guest Lecture 10 -->
-                <article class="work-item-card yt-video-card" data-work-category="guest-lecture"
-                    data-work-card="guestLecture10" data-yt-id="eoLfiPDQPco" data-typewrite-group
-                    data-i18n-section="worksPage.cards.guestLecture10">
-
-                    <div class="work-media-preview">
-                        <img class="yt-thumb" src="https://img.youtube.com/vi/eoLfiPDQPco/hqdefault.jpg"
-                            alt="YouTube video" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&h=360&q=80&auto=format&fit=crop';">
-
-                        <div class="play-overlay-icon">
-                            <div class="play-btn-circle">▶</div>
-                        </div>
-                    </div>
-
-                    <div class="work-item-body">
-                        <div class="work-item-meta">
-                            <span class="work-item-badge" data-typewrite data-key="badge"></span>
-                            <span class="work-item-year" data-typewrite data-key="year"></span>
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title"></h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description"></p>
-
-                        <div class="work-item-footer">
-                            <a class="work-action-btn" href="/video?v=eoLfiPDQPco&cat=playlists" data-typewrite
-                                data-key="action">
-                            </a>
-                        </div>
-                    </div>
-
-                </article>
-
-
-                <!-- Guest Lecture 11 -->
-                <article class="work-item-card yt-video-card" data-work-category="guest-lecture"
-                    data-work-card="guestLecture11" data-yt-id="fNzx3PiTUlA" data-typewrite-group
-                    data-i18n-section="worksPage.cards.guestLecture11">
-
-                    <div class="work-media-preview">
-                        <img class="yt-thumb" src="https://img.youtube.com/vi/fNzx3PiTUlA/hqdefault.jpg"
-                            alt="YouTube video" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&h=360&q=80&auto=format&fit=crop';">
-
-                        <div class="play-overlay-icon">
-                            <div class="play-btn-circle">▶</div>
-                        </div>
-                    </div>
-
-                    <div class="work-item-body">
-                        <div class="work-item-meta">
-                            <span class="work-item-badge" data-typewrite data-key="badge"></span>
-                            <span class="work-item-year" data-typewrite data-key="year"></span>
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title"></h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description"></p>
-
-                        <div class="work-item-footer">
-                            <a class="work-action-btn" href="/video?v=fNzx3PiTUlA&cat=playlists" data-typewrite
-                                data-key="action">
-                            </a>
-                        </div>
-                    </div>
-
-                </article>
-
-
-                <!-- Guest Lecture 12 -->
-                <article class="work-item-card yt-video-card" data-work-category="guest-lecture"
-                    data-work-card="guestLecture12" data-yt-id="IaS4yfBa1Mg" data-typewrite-group
-                    data-i18n-section="worksPage.cards.guestLecture12">
-
-                    <div class="work-media-preview">
-                        <img class="yt-thumb" src="https://img.youtube.com/vi/IaS4yfBa1Mg/hqdefault.jpg"
-                            alt="YouTube video" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&h=360&q=80&auto=format&fit=crop';">
-
-                        <div class="play-overlay-icon">
-                            <div class="play-btn-circle">▶</div>
-                        </div>
-                    </div>
-
-                    <div class="work-item-body">
-                        <div class="work-item-meta">
-                            <span class="work-item-badge" data-typewrite data-key="badge"></span>
-                            <span class="work-item-year" data-typewrite data-key="year"></span>
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title"></h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description"></p>
-
-                        <div class="work-item-footer">
-                            <a class="work-action-btn" href="/video?v=IaS4yfBa1Mg&cat=playlists" data-typewrite
-                                data-key="action">
-                            </a>
-                        </div>
-                    </div>
-
-                </article>
-
-
-                <!-- Guest Lecture 13 -->
-                <article class="work-item-card yt-video-card" data-work-category="guest-lecture"
-                    data-work-card="guestLecture13" data-yt-id="zFLdKBDl4-0" data-typewrite-group
-                    data-i18n-section="worksPage.cards.guestLecture13">
-
-                    <div class="work-media-preview">
-                        <img class="yt-thumb" src="https://img.youtube.com/vi/zFLdKBDl4-0/hqdefault.jpg"
-                            alt="YouTube video" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&h=360&q=80&auto=format&fit=crop';">
-
-                        <div class="play-overlay-icon">
-                            <div class="play-btn-circle">▶</div>
-                        </div>
-                    </div>
-
-                    <div class="work-item-body">
-                        <div class="work-item-meta">
-                            <span class="work-item-badge" data-typewrite data-key="badge"></span>
-                            <span class="work-item-year" data-typewrite data-key="year"></span>
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title"></h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description"></p>
-
-                        <div class="work-item-footer">
-                            <a class="work-action-btn" href="/video?v=zFLdKBDl4-0&cat=playlists" data-typewrite
-                                data-key="action">
-                            </a>
-                        </div>
-                    </div>
-
-                </article>
-
-
-                <!-- =================================================
-         DIALOGUE WRITER
-         ================================================= -->
-
-                <article class="work-item-card reveal-right" data-work-category="dialogue-writer"
-                    data-work-card="dialogueWriter" data-typewrite-group
-                    data-i18n-section="worksPage.cards.dialogueWriter">
-
-                    <div class="work-media-preview">
-
-                        <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=800&h=1000&q=80&auto=format&fit=crop"
-                            alt="Dialogue Writer" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://picsum.photos/seed/dialoguewriter/800/1000';">
-
-                    </div>
-
-                    <div class="work-item-body">
-
-                        <div class="work-item-meta">
-
-                            <span class="work-item-badge" data-typewrite data-key="badge">
-                            </span>
-
-                            <span class="work-item-year" data-typewrite data-key="year">
-                            </span>
-
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title">
-                        </h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description">
-                        </p>
-
-                        <div class="work-item-footer">
-
-                            <button type="button" class="work-action-btn" data-work-details="dialogueWriter"
-                                data-typewrite data-key="action">
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-
-                <!-- =================================================
-         BOOKS
-         ================================================= -->
-
-                <article class="work-item-card reveal-left" data-work-category="books" data-work-card="books"
-                    data-typewrite-group data-i18n-section="worksPage.cards.books">
-
-                    <div class="work-media-preview">
-
-                        <img src="https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=800&h=1000&q=80&auto=format&fit=crop"
-                            alt="Books" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://picsum.photos/seed/art-of-film-editing/800/1000';">
-
-                    </div>
-
-                    <div class="work-item-body">
-
-                        <div class="work-item-meta">
-
-                            <span class="work-item-badge" data-typewrite data-key="badge">
-                            </span>
-
-                            <span class="work-item-year" data-typewrite data-key="year">
-                            </span>
-
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title">
-                        </h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description">
-                        </p>
-
-                        <div class="work-item-footer">
-
-                            <button type="button" class="work-action-btn" data-work-details="books" data-typewrite
-                                data-key="action">
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-
-                <!-- =================================================
-         SHORT FILM
-         ================================================= -->
-
-                <article class="work-item-card reveal-right" data-work-category="short-film" data-work-card="shortFilm"
-                    data-typewrite-group data-i18n-section="worksPage.cards.shortFilm">
-
-                    <div class="work-media-preview">
-
-                        <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&h=1000&q=80&auto=format&fit=crop"
-                            alt="Short Film" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://picsum.photos/seed/shortfilm/800/1000';">
-
-                    </div>
-
-                    <div class="work-item-body">
-
-                        <div class="work-item-meta">
-
-                            <span class="work-item-badge" data-typewrite data-key="badge">
-                            </span>
-
-                            <span class="work-item-year" data-typewrite data-key="year">
-                            </span>
-
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title">
-                        </h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description">
-                        </p>
-
-                        <div class="work-item-footer">
-
-                            <button type="button" class="work-action-btn" data-work-details="shortFilm" data-typewrite
-                                data-key="action">
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-
-                <!-- =================================================
-         ARTICLES
-         ================================================= -->
-
+                 ARTICLES (static press cards, unchanged)
+                 API articles are inserted before press1 by the script
+                 ================================================= -->
 
                 <article class="work-item-card reveal-left" data-work-category="article" data-work-card="press1"
                     data-typewrite-group data-i18n-section="worksPage.cards.press1">
@@ -1004,7 +590,7 @@
 
                         <div class="work-item-footer">
                             <a class="work-action-btn" href="https://www.hindutamil.in/news/literature/152246-5.html"
-                                target="_blank" rel="noopener" target="_blank" rel="noopener">
+                                target="_blank" rel="noopener">
 
                                 <span data-typewrite data-key="action"></span>
                             </a>
@@ -1042,60 +628,42 @@
                     </div>
                 </article>
 
-                <!-- =================================================
-         POEM
-         ================================================= -->
-
-                <article class="work-item-card reveal-right" data-work-category="poem" data-work-card="poem"
-                    data-typewrite-group data-i18n-section="worksPage.cards.poem">
-
-                    <div class="work-media-preview">
-
-                        <img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800&h=1000&q=80&auto=format&fit=crop"
-                            alt="Poem" loading="lazy"
-                            onerror="this.onerror=null;this.src='https://picsum.photos/seed/poems/800/1000';">
-
-                    </div>
-
-                    <div class="work-item-body">
-
-                        <div class="work-item-meta">
-
-                            <span class="work-item-badge" data-typewrite data-key="badge">
-                            </span>
-
-                            <span class="work-item-year" data-typewrite data-key="year">
-                            </span>
-
-                        </div>
-
-                        <h3 class="work-item-title" data-typewrite data-key="title">
-                        </h3>
-
-                        <p class="work-item-desc" data-typewrite data-key="description">
-                        </p>
-
-                        <div class="work-item-footer">
-
-                            <button type="button" class="work-action-btn" data-work-details="poem" data-typewrite
-                                data-key="action">
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
+                <!-- Editor, Writer, Tutor, Script Writer, Judge, Short Film / Documentary
+                     and Poem cards are added here from /api/works/<category>.
+                     Book cards are added here from /api/books. -->
 
             </div>
-
-
 
         </div>
 
     </section>
 
-  {% include "partials/footer.html" %}
+    <!-- DETAILS MODAL (for API cards) -->
+    <div class="work-modal" id="workModal" hidden role="dialog" aria-modal="true" aria-labelledby="workModalTitle">
+        <div class="work-modal-box">
+            <button type="button" class="work-modal-close" aria-label="Close">✕</button>
+
+            <div class="work-modal-media">
+                <img class="work-modal-img" alt="">
+                <!-- carousel arrows: shown only when the item has more than one image -->
+                <button type="button" class="wc-btn wc-prev work-modal-prev" aria-label="Previous image" hidden>&#8249;</button>
+                <button type="button" class="wc-btn wc-next work-modal-next" aria-label="Next image" hidden>&#8250;</button>
+            </div>
+
+
+            <div class="work-modal-body">
+                <span class="work-item-badge work-modal-badge"></span>
+                <h3 class="work-modal-title" id="workModalTitle"></h3>
+                <p class="work-modal-author" hidden></p>
+                <p class="work-modal-tagline" hidden></p>
+                <p class="work-modal-price" hidden></p>
+                <p class="work-modal-desc"></p>
+                <a class="work-action-btn work-modal-link" target="_blank" rel="noopener" hidden></a>
+            </div>
+        </div>
+    </div>
+
+    {% include "partials/footer.html" %}
 
     <script src="/static/js/translations.js"></script>
     <script src="/static/js/lang.js"></script>
@@ -1103,361 +671,930 @@
     <script src="/static/js/section-typing.js"></script>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-
-            const filterButtons =
-                document.querySelectorAll(
-                    "[data-work-filter]"
-                );
-
-            const getCards = () =>
-    document.querySelectorAll("[data-work-category]");
-
-            const additionalTabs =
-                document.querySelectorAll(
-                    ".additional-work-category"
-                );
-
-            const viewAllButton =
-                document.querySelector(
-                    "[data-w-view-toggle]"
-                );
-
-            const viewAllText =
-                viewAllButton
-                    ? viewAllButton.querySelector(
-                        "[data-w-view-text]"
-                    )
-                    : null;
-
-
-            const initialCategories = [
-                "photography",
-                "videography",
-                "scriptwriter"
-            ];
-
-
-            let expanded = false;
-            let activeCategory = "photography";
-
-
-            /* =========================================================
-               SHOW ONLY ONE CATEGORY
-               ========================================================= */
-
-            function showCategory(category) {
-
-                activeCategory = category;
-
-
-                getCards().forEach(card => {
-
-                    const cardCategory =
-                        card.dataset.workCategory;
-
-                    if (cardCategory === category) {
-
-                        card.classList.remove(
-                            "wc-hidden"
-                        );
-                        card.classList.add("is-visible", "revealed");
-
-                        card.style.opacity = "1";
-                        card.style.transform =
-                            "translateY(0)";
-                        card.style.filter = "blur(0px)";
-
-                    } else {
-
-                        card.classList.add(
-                            "wc-hidden"
-                        );
-
-                        card.style.opacity = "";
-                        card.style.transform = "";
-
-                    }
-
-                });
-
-
-                filterButtons.forEach(button => {
-
-                    button.classList.toggle(
-                        "active",
-                        button.dataset.workFilter === category
-                    );
-
-                });
-
-            }
-
-
-            /* =========================================================
-               EXPAND TABS
-               ========================================================= */
-
-            function expandTabs() {
-
-                expanded = true;
-
-                if (viewAllButton) {
-                    viewAllButton.classList.add(
-                        "is-view-less"
-                    );
-                }
-
-                additionalTabs.forEach(tab => {
-                    tab.style.display = "inline-flex";
-                });
-
-                if (viewAllText) {
-                    viewAllText.textContent =
-                        getCurrentWorksTranslation(
-                            "tabs.viewLess",
-                            "View Less"
-                        );
-                }
-            }
-            /* =========================================================
-               COLLAPSE TABS
-               ========================================================= */
-
-            function collapseTabs() {
-
-                expanded = false;
-
-                if (viewAllButton) {
-                    viewAllButton.classList.remove(
-                        "is-view-less"
-                    );
-                }
-
-                additionalTabs.forEach(tab => {
-                    tab.style.display = "none";
-                });
-
-                if (
-                    !initialCategories.includes(
-                        activeCategory
-                    )
-                ) {
-                    showCategory("photography");
-                }
-
-                if (viewAllText) {
-                    viewAllText.textContent =
-                        getCurrentWorksTranslation(
-                            "tabs.viewAll",
-                            "View All"
-                        );
-                }
-            }
-
-
-            /* =========================================================
-               VIEW ALL / VIEW LESS
-               ========================================================= */
-
-            if (viewAllButton) {
-
-                viewAllButton.addEventListener(
-                    "click",
-                    function (event) {
-
-                        event.preventDefault();
-                        event.stopPropagation();
-
-
-                        if (expanded) {
-
-                            collapseTabs();
-
-                        } else {
-
-                            expandTabs();
-
-                        }
-
-                    }
-                );
-
-            }
-
-
-            /* =========================================================
-               CATEGORY BUTTONS
-               ========================================================= */
-
-            filterButtons.forEach(button => {
-
-                button.addEventListener(
-                    "click",
-                    function (event) {
-
-                        event.preventDefault();
-                        event.stopPropagation();
-
-
-                        const category =
-                            this.dataset.workFilter;
-
-                        if (!category) return;
-
-
-                        showCategory(category);
-
-                    }
-                );
-
-            });
-
-
-            /* =========================================================
-               INITIAL STATE
-               ========================================================= */
-
-            additionalTabs.forEach(tab => {
-
-                tab.style.display =
-                    "none";
-
-            });
-
-
-            showCategory(
-                "photography"
-            );
-async function loadArticleCards(lang) {
-    const anchor = document.querySelector('[data-work-card="press1"]');
-    if (!anchor) return;
-
-    try {
-        const res = await fetch(`/api/contents?lang=${lang}`);
-        if (!res.ok) return;
-        const items = await res.json();
-
-        const badge = lang === "ta" ? "சினிமா கட்டுரை" : "Cinema Essay";
-        const action = lang === "ta" ? "கட்டுரையைக் காண →" : "View Article →";
-
-        document.querySelectorAll("[data-api-article]")
-            .forEach(el => el.remove());
-
-        items.forEach((a, i) => {
-            const card = document.createElement("article");
-            card.className =
-                `work-item-card ${i % 2 ? "reveal-right" : "reveal-left"}`;
-            card.dataset.workCategory = "article";
-            card.dataset.apiArticle = "";
-            card.innerHTML = `
-                <div class="work-media-preview">
-                    <img src="https://images.unsplash.com/photo-1495020689067-958852a7765e?w=800&h=1000&q=80&auto=format&fit=crop"
-                         alt="Cinema article" loading="lazy"
-                         onerror="this.onerror=null;this.src='https://picsum.photos/seed/article/800/1000';">
-                </div>
-                <div class="work-item-body">
-                    <div class="work-item-meta">
-                        <span class="work-item-badge"></span>
-                        <span class="work-item-year"></span>
-                    </div>
-                    <h3 class="work-item-title font-tamil"></h3>
-                    <p class="work-item-desc font-tamil"></p>
-                    <div class="work-item-footer">
-                        <a class="work-action-btn"><span></span></a>
-                    </div>
-                </div>`;
-
-            card.querySelector(".work-item-badge").textContent = badge;
-            card.querySelector(".work-item-year").textContent = a.displayDate || "—";
-            card.querySelector(".work-item-title").textContent = a.title;
-            card.querySelector(".work-item-desc").textContent = a.excerpt || "";
-            const link = card.querySelector(".work-action-btn");
-            link.href = `/article?id=${encodeURIComponent(a.slug)}`;
-            link.querySelector("span").textContent = action;
-
-            anchor.before(card);
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* =========================================================
+       TABS (in display order)
+       api: true  -> items come from /api/works/<key>
+       api: false -> Books use /api/books, Article uses the
+                     static cards + /api/contents
+       ========================================================= */
+
+    const WORK_TABS = [
+        { key: "editor",        api: true,  label: "editor" },
+        { key: "writer",        api: true,  label: "writer" },
+        { key: "guest_lecture", api: true,  label: "tutor" },
+        { key: "scriptwriter",  api: true,  label: "scriptwriter" },
+        { key: "books",         api: false, label: "books" },
+        { key: "judge",         api: true,  label: "judge" },
+        { key: "shortfilms",    api: true,  label: "shortFilms" },
+        { key: "poem",          api: true,  label: "poem" },
+        { key: "article",       api: false, label: "article" }
+    ];
+
+    /* labels come from translations.js (categories.tabs) */
+    WORK_TABS.forEach(t => {
+        t.en = translations.en.categories.tabs[t.label];
+        t.ta = translations.ta.categories.tabs[t.label];
+    });
+
+    /* small labels come from translations.js (common) */
+    const TEXT = {};
+    ["en", "ta"].forEach(l => {
+        const c = translations[l].common;
+        TEXT[l] = {
+            details: c.details,
+            open: c.openLink,
+            by: c.by,
+            empty: c.empty,
+            more: c.viewMore,
+            less: c.viewLess,
+            /* "Read Article" for newspaper items (add common.readArticle to translations.js to override) */
+            read: c.readArticle || (l === "ta" ? "கட்டுரையைப் படிக்க" : "Read Article")
+        };
+    });
+
+    const PREVIEW_CHARS = 140;       // card preview length (full text is in the modal)
+    const AUTO_SCROLL_MS = 4000;     // carousel auto-scroll delay
+
+    /* picture used for an article that has no image of its own */
+    const DEFAULT_ARTICLE_IMG =
+        "https://images.unsplash.com/photo-1495020689067-958852a7765e?w=800&h=1000&q=80&auto=format&fit=crop";
+
+    const grid = document.querySelector("[data-works-grid]");
+    const tabBar = document.querySelector("[data-works-tabs]");
+
+    const startTab = new URLSearchParams(location.search).get("tab");
+    let activeCategory = WORK_TABS.some(t => t.key === startTab) ? startTab : "editor";
+    const INITIAL_TABS = 4;          // tabs shown before "View More"
+    let tabsExpanded = false;
+    let worksLoaded = false;
+    let booksLoaded = false;
+
+    const reduceMotion =
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const getLang = () =>
+        localStorage.getItem("site-lang") === "ta" ? "ta" : "en";
+
+    const getCards = () =>
+        document.querySelectorAll("[data-work-category]");
+
+    const getTab = key => WORK_TABS.find(t => t.key === key);
+
+    /* "nothing here yet" message */
+    const emptyMsg = document.createElement("p");
+    emptyMsg.className = "works-empty";
+    emptyMsg.hidden = true;
+    emptyMsg.style.cssText =
+        "text-align:center;opacity:.7;padding:3rem 1rem;width:100%;";
+    grid.after(emptyMsg);
+
+
+    /* =========================================================
+       SECTION-TYPING.JS HOOK
+       ========================================================= */
+
+    function registerTyping(root) {
+
+        if (typeof window.observeTypewriteGroups === "function") {
+            window.observeTypewriteGroups(root);
+            return;
+        }
+
+        /* safety: if the hook is missing, never leave text hidden */
+        root.querySelectorAll("[data-typewrite]").forEach(el => {
+            el.classList.add("typewrite-done");
         });
 
+    }
+
+
+    /* =========================================================
+       SHOW ONLY ONE CATEGORY
+       ========================================================= */
+
+    function showCategory(category) {
+
+        activeCategory = category;
+        let visible = 0;
+
+        getCards().forEach(card => {
+
+            if (card.dataset.workCategory === category) {
+
+                card.classList.remove("wc-hidden");
+                card.classList.add("is-visible", "revealed");
+
+                card.style.opacity = "1";
+                card.style.transform = "translateY(0)";
+                card.style.filter = "blur(0px)";
+
+                visible++;
+
+            } else {
+
+                card.classList.add("wc-hidden");
+
+                card.style.opacity = "";
+                card.style.transform = "";
+
+            }
+
+        });
+
+        document.querySelectorAll("[data-work-filter]").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.workFilter === category
+            );
+        });
+
+        emptyMsg.textContent = TEXT[getLang()].empty;
+        emptyMsg.hidden = !(worksLoaded && booksLoaded && visible === 0);
+
+    }
+
+
+    /* =========================================================
+       HELPERS
+       ========================================================= */
+
+    function make(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    /* element that section-typing.js will type */
+    function typed(tag, className, text) {
+        const node = make(tag, className, text);
+        node.setAttribute("data-typewrite", "");
+        return node;
+    }
+
+    function isSafeUrl(url) {
+        return /^(https?:\/\/|\/)/i.test(url);
+    }
+
+    function formatPrice(price) {
+        const n = Number(price);
+        return isNaN(n) ? "" : "₹" + n.toLocaleString("en-IN");
+    }
+
+    /* "March 2024" / "மார்ச் 2024" from an API date */
+    function formatDate(value, lang) {
+        if (!value) return "";
+        const d = new Date(value);
+        if (isNaN(d)) return "";
+        return d.toLocaleDateString(
+            lang === "ta" ? "ta-IN" : "en-IN",
+            { year: "numeric", month: "long" }
+        );
+    }
+
+    /* short card preview, cut on a whole character (safe for Tamil) */
+    function preview(text, max) {
+
+        text = (text || "").trim();
+
+        const chars =
+            window.Intl && Intl.Segmenter
+                ? Array.from(
+                    new Intl.Segmenter(undefined, { granularity: "grapheme" })
+                        .segment(text),
+                    s => s.segment
+                )
+                : Array.from(text);
+
+        return chars.length > max
+            ? chars.slice(0, max).join("").trimEnd() + "…"
+            : text;
+
+    }
+
+
+    /* =========================================================
+       IMAGE CAROUSEL (cards)
+       - 1 image   -> plain picture
+       - 2+ images -> carousel: arrows (always visible), dots,
+                      swipe, AUTO-SCROLL (pauses on hover).
+       ========================================================= */
+
+    /* swipe left / right on touch screens */
+    function addSwipe(node, onPrev, onNext) {
+
+        let startX = null;
+
+        node.addEventListener("touchstart", function (event) {
+            startX = event.touches[0].clientX;
+        }, { passive: true });
+
+        node.addEventListener("touchend", function (event) {
+            if (startX === null) return;
+            const dx = event.changedTouches[0].clientX - startX;
+            startX = null;
+            if (Math.abs(dx) > 40) (dx < 0 ? onNext : onPrev)();
+        });
+
+    }
+
+    function buildMedia(images, alt, seed) {
+
+        const fallback = "https://picsum.photos/seed/" + seed + "/800/1000";
+
+        const list = (Array.isArray(images) ? images : [])
+            .filter(src => typeof src === "string" && src.trim());
+        if (!list.length) list.push(fallback);
+
+        const media = make("div", "work-media-preview");
+
+        const makeImg = function (src, index) {
+            const img = document.createElement("img");
+            img.src = src;
+            img.alt = list.length > 1 ? alt + " " + (index + 1) : alt;
+            img.loading = "lazy";
+            img.draggable = false;
+            img.onerror = function () {
+                img.onerror = null;
+                img.src = fallback;
+            };
+            return img;
+        };
+
+        /* one image: no carousel */
+        if (list.length === 1) {
+            media.appendChild(makeImg(list[0], 0));
+            return media;
+        }
+
+        media.classList.add("wc-carousel");
+
+        const track = make("div", "wc-track");
+        list.forEach((src, i) => track.appendChild(makeImg(src, i)));
+
+        const prev = make("button", "wc-btn wc-prev", "‹");
+        prev.type = "button";
+        prev.setAttribute("aria-label", "Previous image");
+
+        const next = make("button", "wc-btn wc-next", "›");
+        next.type = "button";
+        next.setAttribute("aria-label", "Next image");
+
+        let current = 0;
+        let timer = null;
+        let wasConnected = false;
+
+        function go(index) {
+            current = (index + list.length) % list.length;
+            track.style.transform = "translateX(-" + (current * 100) + "%)";
+            dots.forEach((d, i) => d.classList.toggle("active", i === current));
+        }
+
+        function stopAuto() {
+            clearInterval(timer);
+            timer = null;
+        }
+
+        function startAuto() {
+            stopAuto();
+            if (reduceMotion) return;
+            timer = setInterval(function () {
+                if (!media.isConnected) {
+                    /* card was removed (reload / language switch): stop for good */
+                    if (wasConnected) stopAuto();
+                    return;
+                }
+                wasConnected = true;
+                if (media.offsetParent === null) return;   // card hidden (other tab): skip
+                go(current + 1);
+            }, AUTO_SCROLL_MS);
+        }
+
+        const dotsBox = make("div", "wc-dots");
+        const dots = list.map(function (_, i) {
+            const dot = make("button", "wc-dot");
+            dot.type = "button";
+            dot.setAttribute("aria-label", "Image " + (i + 1));
+            dot.addEventListener("click", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                go(i);
+                startAuto();
+            });
+            dotsBox.appendChild(dot);
+            return dot;
+        });
+
+        prev.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            go(current - 1);
+            startAuto();
+        });
+
+        next.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            go(current + 1);
+            startAuto();
+        });
+
+        addSwipe(
+            media,
+            () => { go(current - 1); startAuto(); },
+            () => { go(current + 1); startAuto(); }
+        );
+
+        /* pause while the pointer is over the card image */
+        media.addEventListener("mouseenter", stopAuto);
+        media.addEventListener("mouseleave", startAuto);
+
+        media.append(track, prev, next, dotsBox);
+        go(0);
+        startAuto();
+        return media;
+
+    }
+
+
+    /* =========================================================
+       TABS (each tab is its own typing group)
+       ========================================================= */
+
+    function renderTabs(lang) {
+
+        tabBar.innerHTML = "";
+
+        /* if the open category is a hidden one (e.g. ?tab=article), show all tabs */
+        const activeIndex = WORK_TABS.findIndex(t => t.key === activeCategory);
+        if (activeIndex >= INITIAL_TABS) tabsExpanded = true;
+        tabBar.classList.toggle("show-all", tabsExpanded);
+
+        WORK_TABS.forEach((tab, i) => {
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className =
+                "tab-btn" +
+                (tab.key === activeCategory ? " active" : "") +
+                (i >= INITIAL_TABS ? " extra-tab" : "");
+            button.dataset.workFilter = tab.key;
+            button.setAttribute("data-typewrite-group", "");
+
+            button.appendChild(typed("span", "", tab[lang] || tab.en));
+
+            button.addEventListener("click", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                showCategory(tab.key);
+            });
+
+            tabBar.appendChild(button);
+
+        });
+
+        /* View More / View Less */
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "tab-btn works-view-toggle";
+        toggle.textContent = tabsExpanded ? TEXT[lang].less : TEXT[lang].more;
+        toggle.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            tabsExpanded = !tabsExpanded;
+            tabBar.classList.toggle("show-all", tabsExpanded);
+            toggle.textContent = tabsExpanded ? TEXT[getLang()].less : TEXT[getLang()].more;
+        });
+        tabBar.appendChild(toggle);
+
+        registerTyping(tabBar);
+
+    }
+
+
+    /* =========================================================
+       DETAILS MODAL (works)
+       item = { name, description, images[], url?, author?,
+                tagline?, price? }
+       Several images: arrows always visible, swipe, auto-scroll.
+       No thumbnail previews.
+       ========================================================= */
+
+    const modal = document.getElementById("workModal");
+    const modalImg = modal.querySelector(".work-modal-img");
+    const modalMedia = modal.querySelector(".work-modal-media");
+    const modalPrev = modal.querySelector(".work-modal-prev");
+    const modalNext = modal.querySelector(".work-modal-next");
+    const modalBadge = modal.querySelector(".work-modal-badge");
+    const modalTitle = modal.querySelector(".work-modal-title");
+    const modalAuthor = modal.querySelector(".work-modal-author");
+    const modalTagline = modal.querySelector(".work-modal-tagline");
+    const modalPrice = modal.querySelector(".work-modal-price");
+    const modalDesc = modal.querySelector(".work-modal-desc");
+    const modalLink = modal.querySelector(".work-modal-link");
+    const modalClose = modal.querySelector(".work-modal-close");
+    let lastFocus = null;
+
+    let modalImages = [];
+    let modalIndex = 0;
+    let modalTabKey = "works";
+    let modalTimer = null;
+
+    /* same feel as section-typing.js; long text is sped up to finish fast */
+    function typeInto(el, text, maxMs) {
+
+        clearTimeout(el._typing);
+        text = text || "";
+
+        if (reduceMotion || !text) {
+            el.textContent = text;
+            return;
+        }
+
+        const chars = Array.from(text);
+        const tick = 18;
+        const step = Math.max(1, Math.ceil(chars.length / (maxMs / tick)));
+        let shown = 0;
+
+        el.textContent = "";
+
+        (function run() {
+            shown = Math.min(chars.length, shown + step);
+            el.textContent = chars.slice(0, shown).join("");
+            if (shown < chars.length) {
+                el._typing = setTimeout(run, tick);
+            }
+        })();
+
+    }
+
+    function setModalImage(src, tabKey) {
+        modalImg.onerror = function () {
+            modalImg.onerror = null;
+            modalImg.src = "https://picsum.photos/seed/" + tabKey + "/800/600";
+        };
+        modalImg.src = src;
+    }
+
+    /* show image number `index` (wraps around) */
+    function showModalImage(index) {
+        if (!modalImages.length) return;
+        modalIndex = (index + modalImages.length) % modalImages.length;
+        setModalImage(modalImages[modalIndex], modalTabKey);
+    }
+
+    function stopModalAuto() {
+        clearInterval(modalTimer);
+        modalTimer = null;
+    }
+
+    function startModalAuto() {
+        stopModalAuto();
+        if (reduceMotion || modalImages.length < 2 || modal.hidden) return;
+        modalTimer = setInterval(function () {
+            showModalImage(modalIndex + 1);
+        }, AUTO_SCROLL_MS);
+    }
+
+    function modalStep(delta) {
+        showModalImage(modalIndex + delta);
+        startModalAuto();
+    }
+
+    modalPrev.addEventListener("click", () => modalStep(-1));
+    modalNext.addEventListener("click", () => modalStep(1));
+    addSwipe(modalMedia, () => modalStep(-1), () => modalStep(1));
+
+    /* pause while the pointer is over the modal image */
+    modalMedia.addEventListener("mouseenter", stopModalAuto);
+    modalMedia.addEventListener("mouseleave", startModalAuto);
+
+    function openModal(item, tab, lang) {
+
+        lastFocus = document.activeElement;
+
+        const images =
+            Array.isArray(item.images) && item.images.length
+                ? item.images
+                : [""];
+
+        modalImages = images;
+        modalTabKey = tab.key;
+        modalImg.alt = item.name;
+
+        /* arrows only when there is more than one image (no thumbnails) */
+        const many = images.length > 1;
+        modalPrev.hidden = !many;
+        modalNext.hidden = !many;
+
+        showModalImage(0);
+
+        modalBadge.textContent = tab[lang] || tab.en;
+
+        const fontClass = lang === "ta" ? "font-tamil" : "";
+        modalTitle.className = "work-modal-title " + fontClass;
+        modalAuthor.className = "work-modal-author " + fontClass;
+        modalTagline.className = "work-modal-tagline " + fontClass;
+        modalDesc.className = "work-modal-desc " + fontClass;
+
+        typeInto(modalTitle, item.name, 500);
+        typeInto(modalDesc, item.description, 1800);
+
+        /* book-only fields */
+        if (item.author) {
+            modalAuthor.textContent = TEXT[lang].by + " " + item.author;
+            modalAuthor.hidden = false;
+        } else {
+            modalAuthor.hidden = true;
+        }
+
+        if (item.tagline) {
+            modalTagline.textContent = item.tagline;
+            modalTagline.hidden = false;
+        } else {
+            modalTagline.hidden = true;
+        }
+
+        if (item.price !== undefined && item.price !== null && item.price !== "") {
+            modalPrice.textContent = formatPrice(item.price);
+            modalPrice.hidden = false;
+        } else {
+            modalPrice.hidden = true;
+        }
+
+        if (item.url && isSafeUrl(item.url)) {
+            modalLink.href = item.url;
+            modalLink.textContent = TEXT[lang].open;
+            modalLink.hidden = false;
+        } else {
+            modalLink.hidden = true;
+        }
+
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        modalClose.focus();
+
+        startModalAuto();
+
+    }
+
+    function closeModal() {
+        stopModalAuto();
+        clearTimeout(modalTitle._typing);
+        clearTimeout(modalDesc._typing);
+        modal.hidden = true;
+        document.body.style.overflow = "";
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    modalClose.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (modal.hidden) return;
+        if (event.key === "Escape") closeModal();
+        else if (event.key === "ArrowLeft") modalStep(-1);
+        else if (event.key === "ArrowRight") modalStep(1);
+    });
+
+
+    /* =========================================================
+       WORK CARDS FROM THE API
+       ========================================================= */
+
+    function buildWorkCard(work, tab, lang, index) {
+
+        const card = make(
+            "article",
+            "work-item-card " + (index % 2 ? "reveal-right" : "reveal-left")
+        );
+        card.dataset.workCategory = tab.key;
+        card.dataset.apiWork = "";
+        card.setAttribute("data-typewrite-group", "");
+
+        /* every image of the work (carousel when more than one) */
+        const images =
+            Array.isArray(work.images) && work.images.length
+                ? work.images
+                : [work.imagePath];
+
+        const media = buildMedia(images, work.name, tab.key);
+
+        /* body */
+        const body = make("div", "work-item-body");
+
+        const meta = make("div", "work-item-meta");
+        meta.appendChild(
+            typed("span", "work-item-badge", tab[lang] || tab.en)
+        );
+
+        const fontClass = lang === "ta" ? " font-tamil" : "";
+        const title = typed("h3", "work-item-title" + fontClass, work.name);
+        const desc = typed(
+            "p",
+            "work-item-desc" + fontClass,
+            preview(work.description, PREVIEW_CHARS)
+        );
+
+        const footer = make("div", "work-item-footer");
+        const detailsBtn = typed("button", "work-action-btn", TEXT[lang].details);
+        detailsBtn.type = "button";
+        detailsBtn.addEventListener("click", function () {
+            openModal({
+                name: work.name,
+                description: work.description,
+                images: images,
+                url: work.url
+            }, tab, lang);
+        });
+        footer.appendChild(detailsBtn);
+
+        body.append(meta, title, desc, footer);
+        card.append(media, body);
+        return card;
+
+    }
+
+    async function loadWorkCards(lang) {
+
+        const apiTabs = WORK_TABS.filter(t => t.api);
+
+        const results = await Promise.all(
+            apiTabs.map(tab =>
+                fetch("/api/works/" + tab.key + "?lang=" + lang)
+                    .then(r => (r.ok ? r.json() : []))
+                    .catch(() => [])
+            )
+        );
+
+        document.querySelectorAll("[data-api-work]")
+            .forEach(el => el.remove());
+
+        let index = 0;
+        apiTabs.forEach((tab, i) => {
+            results[i].forEach(work => {
+                grid.appendChild(buildWorkCard(work, tab, lang, index++));
+            });
+        });
+
+        worksLoaded = true;
         showCategory(activeCategory);
+        registerTyping(grid);
+
         if (typeof window.observeRevealElements === "function") {
             window.observeRevealElements();
         }
-    } catch (err) {
-        console.error(err);
+
     }
-}
 
-loadArticleCards(localStorage.getItem("site-lang") || "en");
 
-document.addEventListener("languageChanged", e => {
-    loadArticleCards(e.detail.language);
-});
+    /* =========================================================
+       BOOK CARDS FROM /api/books
+       ========================================================= */
 
-            /* =========================================================
-               LANGUAGE HELPER
-               ========================================================= */
+    function buildBookCard(book, tab, lang, index) {
 
-            function getCurrentWorksTranslation(
-                path,
-                fallback
-            ) {
+        const card = make(
+            "article",
+            "work-item-card " + (index % 2 ? "reveal-right" : "reveal-left")
+        );
+        card.dataset.workCategory = "books";
+        card.dataset.apiBook = "";
+        card.setAttribute("data-typewrite-group", "");
 
-                if (
-                    typeof wTranslations ===
-                    "undefined"
-                ) {
+        const images = Array.isArray(book.images) ? book.images : [];
 
-                    return fallback;
+        /* all book images (carousel when more than one) */
+        const media = buildMedia(images, book.name, "books");
 
+        /* body */
+        const body = make("div", "work-item-body");
+
+        const meta = make("div", "work-item-meta");
+        meta.append(
+            typed("span", "work-item-badge", tab[lang] || tab.en),
+            typed("span", "work-item-year", formatPrice(book.price))
+        );
+
+        const fontClass = lang === "ta" ? " font-tamil" : "";
+        body.append(meta);
+        body.append(typed("h3", "work-item-title" + fontClass, book.name));
+
+        if (book.author) {
+            body.append(
+                typed("p", "work-item-author" + fontClass,
+                    TEXT[lang].by + " " + book.author)
+            );
+        }
+
+        if (book.tagline) {
+            body.append(
+                typed("p", "work-item-tagline" + fontClass, book.tagline)
+            );
+        }
+
+        body.append(
+            typed("p", "work-item-desc" + fontClass,
+                preview(book.description, PREVIEW_CHARS))
+        );
+
+        /* View Details opens the book page */
+        const footer = make("div", "work-item-footer");
+        const detailsLink = make("a", "work-action-btn");
+        detailsLink.href = "/book?id=" + encodeURIComponent(book._id);
+        detailsLink.appendChild(typed("span", "", TEXT[lang].details));
+        footer.appendChild(detailsLink);
+        body.append(footer);
+
+        card.append(media, body);
+        return card;
+
+    }
+
+    async function loadBookCards(lang) {
+
+        const tab = getTab("books");
+
+        let books = [];
+        try {
+            const res = await fetch("/api/books?lang=" + lang);
+            if (res.ok) books = await res.json();
+        } catch (err) {
+            console.error(err);
+        }
+
+        document.querySelectorAll("[data-api-book]")
+            .forEach(el => el.remove());
+
+        books.forEach((book, i) => {
+            grid.appendChild(buildBookCard(book, tab, lang, i));
+        });
+
+        booksLoaded = true;
+        showCategory(activeCategory);
+        registerTyping(grid);
+
+        if (typeof window.observeRevealElements === "function") {
+            window.observeRevealElements();
+        }
+
+    }
+
+
+    /* =========================================================
+       ARTICLE CARDS FROM /api/contents
+
+       - "article"   : button opens our own article page.
+       - "newspaper" : with a link, the button says "Read Article"
+                       and opens that link directly (new tab).
+                       With no link it opens the article page.
+       ========================================================= */
+
+    async function loadArticleCards(lang) {
+        const anchor = document.querySelector('[data-work-card="press1"]');
+        if (!anchor) return;
+
+        try {
+            const res = await fetch(`/api/contents?lang=${lang}`);
+            if (!res.ok) return;
+            const items = await res.json();
+
+            const badge = translations[lang].common.cinemaEssay;
+            const action = translations[lang].common.viewArticle;
+
+            document.querySelectorAll("[data-api-article]")
+                .forEach(el => el.remove());
+
+            items.forEach((a, i) => {
+
+                const card = make(
+                    "article",
+                    "work-item-card " + (i % 2 ? "reveal-right" : "reveal-left")
+                );
+                card.dataset.workCategory = "article";
+                card.dataset.apiArticle = "";
+                card.setAttribute("data-typewrite-group", "");
+
+                /* images: own images first, else the default picture */
+                const images =
+                    Array.isArray(a.images) && a.images.length
+                        ? a.images
+                        : [DEFAULT_ARTICLE_IMG];
+
+                const media = buildMedia(images, a.title || "Cinema article", "article");
+
+                /* body */
+                const body = make("div", "work-item-body");
+
+                const when = a.displayDate || formatDate(a.publishedAt || a.createdAt, lang);
+
+                const meta = make("div", "work-item-meta");
+                meta.appendChild(typed("span", "work-item-badge", badge));
+                if (when) meta.appendChild(typed("span", "work-item-year", when));
+
+                const title = typed("h3", "work-item-title font-tamil", a.title);
+                const desc = typed("p", "work-item-desc font-tamil", a.excerpt || "");
+
+                const footer = make("div", "work-item-footer");
+                const link = make("a", "work-action-btn");
+
+                let btnText = action;
+
+                /* newspaper + link -> open the link itself, labelled "Read Article" */
+                if (a.category === "newspaper" && a.url && isSafeUrl(a.url)) {
+                    link.href = a.url;
+                    link.target = "_blank";
+                    link.rel = "noopener";
+                    btnText = TEXT[lang].read;
+                } else {
+                    link.href = `/article?id=${encodeURIComponent(a.slug)}`;
                 }
 
+                link.appendChild(typed("span", "", btnText));
+                footer.appendChild(link);
 
-                const language =
-                    localStorage.getItem(
-                        "site-lang"
-                    ) || "en";
+                body.append(meta, title, desc, footer);
+                card.append(media, body);
 
+                anchor.before(card);
+            });
 
-                const value =
-                    path
-                        .split(".")
-                        .reduce(
-                            (obj, key) =>
-                                obj &&
-                                    obj[key] !== undefined
-                                    ? obj[key]
-                                    : undefined,
-                            wTranslations[language]
-                        );
+            showCategory(activeCategory);
+            registerTyping(grid);
 
-
-                return value !== undefined
-                    ? value
-                    : fallback;
-
+            if (typeof window.observeRevealElements === "function") {
+                window.observeRevealElements();
             }
-
-        });
-        const mobileToggle = document.querySelector('.mobile-toggle');
-        const navLinksList = document.querySelector('.nav-links');
-
-        if (mobileToggle && navLinksList) {
-            mobileToggle.addEventListener('click', () => {
-                const isOpen = navLinksList.classList.toggle('open');
-                mobileToggle.setAttribute('aria-expanded', isOpen);
-                mobileToggle.textContent = isOpen ? '✕' : '☰';
-            });
-
-            // Close the menu when a nav link is clicked (mobile only)
-            navLinksList.querySelectorAll('a').forEach(link => {
-                link.addEventListener('click', () => {
-                    navLinksList.classList.remove('open');
-                    mobileToggle.textContent = '☰';
-                });
-            });
+        } catch (err) {
+            console.error(err);
         }
-    </script>
+    }
+
+
+    /* =========================================================
+       INITIAL STATE
+       ========================================================= */
+
+    const startLang = getLang();
+
+    renderTabs(startLang);
+    showCategory(activeCategory);
+
+    loadWorkCards(startLang);
+    loadBookCards(startLang);
+    loadArticleCards(startLang);
+
+
+    /* =========================================================
+       LANGUAGE SWITCH
+       ========================================================= */
+
+    document.addEventListener("languageChanged", function (e) {
+
+        const lang =
+            (e.detail && e.detail.language) === "ta" ? "ta" : "en";
+
+        if (!modal.hidden) closeModal();
+
+        renderTabs(lang);
+        loadWorkCards(lang);
+        loadBookCards(lang);
+        loadArticleCards(lang);
+
+    });
+
+});
+
+
+/* =============================================================
+   MOBILE MENU
+   ============================================================= */
+
+const mobileToggle = document.querySelector('.mobile-toggle');
+const navLinksList = document.querySelector('.nav-links');
+
+if (mobileToggle && navLinksList) {
+    mobileToggle.addEventListener('click', () => {
+        const isOpen = navLinksList.classList.toggle('open');
+        mobileToggle.setAttribute('aria-expanded', isOpen);
+        mobileToggle.textContent = isOpen ? '✕' : '☰';
+    });
+
+    // Close the menu when a nav link is clicked (mobile only)
+    navLinksList.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            navLinksList.classList.remove('open');
+            mobileToggle.textContent = '☰';
+        });
+    });
+}
+</script>
 </body>
 
 </html>

@@ -14,6 +14,88 @@
 
   <script>document.documentElement.classList.add("js-typewrite-ready");</script>
   <style>
+    /* gallery carousel */
+.wc-carousel {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.gallery-img-wrap .wc-carousel {
+  height: 100%;
+}
+
+.wc-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.45s ease;
+}
+
+.wc-carousel .wc-track img {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 1;
+  transform: none !important;
+}
+
+.g-modal .wc-carousel .wc-track img {
+  height: 70vh;
+  max-height: none;
+  border-radius: 0;
+}
+
+.wc-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.wc-prev {
+  left: 0.6rem;
+}
+
+.wc-next {
+  right: 0.6rem;
+}
+
+.wc-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.6rem;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.wc-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+}
+
+.wc-dot.active {
+  background: #fff;
+  transform: scale(1.3);
+}
     /* ============================================================
        GALLERY HERO
        ============================================================ */
@@ -319,21 +401,217 @@
         transition: none;
       }
     }
-  </style>
+/* ============================================================
+   CARDS: TIDY LAYOUT
+   ============================================================ */
+
+/* one card stays one card (no full-width stretching) */
+.gallery-grid-full {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  justify-content: start;
+  align-items: stretch;
+  gap: 1.75rem;
+}
+
+.gallery-card {
+  height: 100%;
+  border-radius: 12px;
+}
+
+.gallery-img-wrap { height: auto; aspect-ratio: 4 / 3; }
+.gallery-image-only .gallery-img-wrap { height: auto; aspect-ratio: 4 / 5; }
+
+.gallery-card-body { padding: 1.25rem 1.4rem 1.4rem; }
+
+.gallery-card .gallery-title {
+  font-size: 1.15rem;
+  margin-bottom: 0.3rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gallery-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex-grow: 0;
+}
+
+/* buttons pinned to the bottom, side by side */
+.gallery-footer-action {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: none;
+  gap: 0.6rem;
+}
+.gallery-card-body .gallery-mini-desc + .gallery-footer-action,
+.gallery-card-body .gallery-title + .gallery-footer-action { margin-top: auto; }
+.gallery-card-body { gap: 0; }
+
+.gallery-enquire-btn {
+  cursor: pointer;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  text-align: center;
+}
+.gallery-footer-action .gallery-enquire-btn { width: auto; flex: 1; }
+
+.gallery-empty { text-align: center; color: var(--text-muted); padding: 3rem 0; }
+
+/* ============================================================
+   MODALS (same look as the Works modal)
+   ============================================================ */
+.g-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.g-modal-box {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: var(--bg-secondary, #15151b);
+  color: var(--text-main, #f4f4f4);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+
+.g-modal-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 3;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* top image in the details and enquiry modals */
+.g-modal-box img {
+  display: block;
+  width: 100%;
+  max-height: 340px;
+  object-fit: cover;
+  border-radius: 16px 16px 0 0;
+}
+
+.g-modal-body { padding: 1.5rem 1.75rem 1.75rem; }
+.g-modal-body .gallery-title { font-size: 1.6rem; margin: 0 0 0.4rem; }
+body.modal-open { overflow: hidden; }
+
+/* View Image modal: big photo, fully visible */
+.g-modal-box.g-modal-image {
+  max-width: 960px;
+  overflow: hidden;
+  background: #000;
+}
+.g-modal-box.g-modal-image img {
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+  object-fit: contain;
+  background: #000;
+  border-radius: 16px 16px 0 0;
+}
+.g-modal-caption {
+  margin: 0;
+  padding: 0.9rem 1.5rem;
+  font-size: 1rem;
+  text-align: center;
+  background: var(--bg-secondary, #15151b);
+}
+
+/* enquiry form */
+.g-form { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.25rem; }
+.g-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.g-form input, .g-form textarea {
+  width: 100%;
+  padding: 0.8rem 0.95rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-main);
+  font: inherit;
+}
+.g-form input:focus, .g-form textarea:focus { outline: none; border-color: var(--accent); }
+.g-form .gallery-enquire-btn { width: 100%; flex: none; padding: 0.85rem 1rem; }
+.g-form-msg { min-height: 1.2rem; font-size: 0.85rem; }
+.g-form-msg.ok { color: #5be39a; }
+.g-form-msg.err { color: #ff6b6b; }
+
+@media (max-width: 560px) {
+  .g-form-row { grid-template-columns: 1fr; }
+  .g-modal-body { padding: 1.25rem; }
+}
+
+.gallery-card img, .g-modal img { -webkit-user-drag: none; user-select: none; }
+/* ============================================================
+   MODAL TRANSITIONS
+   ============================================================ */
+@keyframes gModalFadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gModalFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gBoxIn  {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes gBoxOut {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(16px) scale(0.97); }
+}
+
+.g-modal.is-open { animation: gModalFadeIn 0.25s ease both; }
+.g-modal.is-open .g-modal-box { animation: gBoxIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+.g-modal.is-closing { animation: gModalFadeOut 0.2s ease both; }
+.g-modal.is-closing .g-modal-box { animation: gBoxOut 0.2s ease both; }
+
+/* photo fades in once it has loaded inside the modals */
+.g-modal-box img { animation: gModalFadeIn 0.5s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .g-modal.is-open, .g-modal.is-closing,
+  .g-modal.is-open .g-modal-box, .g-modal.is-closing .g-modal-box,
+  .g-modal-box img { animation: none; }
+}
+/* Show the whole photo inside the card (no crop, no zoom) */
+.gallery-img-wrap {
+  background: #000;
+}
+
+.gallery-img-wrap img {
+  object-fit: contain;
+}
+
+.gallery-card:hover .gallery-img-wrap img {
+  transform: none;
+}
+</style>
+
 </head>
 <body>
-
-  <!-- Ambient Glow Overlay -->
   <div class="bg-glow"></div>
 
-  <!-- ============================================================
-       NAVBAR
-       ============================================================ -->
   {% include "partials/navbar.html" %}
 
-  <!-- ============================================================
-       GALLERY HERO
-       ============================================================ -->
+  <!-- HERO -->
   <section class="gallery-hero" data-typewrite-group data-i18n-section="galleryPage.hero">
     <div class="container reveal-fade">
       <span class="section-tag" data-typewrite data-key="tag"></span>
@@ -343,618 +621,79 @@
     </div>
   </section>
 
-  <!-- ============================================================
-       GALLERY CATALOG
-       ============================================================ -->
+  <!-- GALLERY -->
   <section class="gallery-section">
     <div class="container">
 
-      <!-- FILTER TABS -->
-      <div class="gallery-filter-bar reveal-up" data-gallery-tabs data-typewrite-group data-i18n-section="galleryPage.tabs">
+      <div class="gallery-filter-bar reveal-up" id="galleryTabs" data-typewrite-group data-i18n-section="galleryPage.tabs">
+        <button type="button" class="tab-btn active" data-gallery-filter="film_bw"><span data-typewrite data-key="filmBlackWhite"></span></button>
+        <button type="button" class="tab-btn" data-gallery-filter="film_color"><span data-typewrite data-key="filmColour"></span></button>
+        <button type="button" class="tab-btn" data-gallery-filter="digital"><span data-typewrite data-key="digital"></span></button>
 
-        <!-- Initial 3 -->
-        <button type="button" class="tab-btn active" data-gallery-filter="filmBlackWhite" data-gallery-tab>
-          <span data-typewrite data-key="filmBlackWhite"></span>
-        </button>
-        <button type="button" class="tab-btn" data-gallery-filter="filmColour" data-gallery-tab>
-          <span data-typewrite data-key="filmColour"></span>
-        </button>
-        <button type="button" class="tab-btn" data-gallery-filter="digital" data-gallery-tab>
-          <span data-typewrite data-key="digital"></span>
-        </button>
+        <button type="button" class="tab-btn additional-gallery-category" data-gallery-filter="published"><span data-typewrite data-key="published"></span></button>
+        <button type="button" class="tab-btn additional-gallery-category" data-gallery-filter="film_workshop"><span data-typewrite data-key="filmWorkshop"></span></button>
+        <button type="button" class="tab-btn additional-gallery-category" data-gallery-filter="award_ceremony"><span data-typewrite data-key="awardCeremony"></span></button>
+        <button type="button" class="tab-btn additional-gallery-category" data-gallery-filter="events"><span data-typewrite data-key="events"></span></button>
+        <button type="button" class="tab-btn additional-gallery-category" data-gallery-filter="travel"><span data-typewrite data-key="travel"></span></button>
+        <button type="button" class="tab-btn additional-gallery-category" data-gallery-filter="personal"><span data-typewrite data-key="personal"></span></button>
 
-        <!-- Additional categories (revealed by "View All") -->
-        <button type="button" class="tab-btn additional-gallery-category" data-gallery-filter="published" data-gallery-tab>
-          <span data-typewrite data-key="published"></span>
-        </button>
-        <button type="button" class="tab-btn additional-gallery-category" data-gallery-filter="filmWorkshop" data-gallery-tab>
-          <span data-typewrite data-key="filmWorkshop"></span>
-        </button>
-        <button type="button" class="tab-btn additional-gallery-category" data-gallery-filter="awardCeremony" data-gallery-tab>
-          <span data-typewrite data-key="awardCeremony"></span>
-        </button>
-        <button type="button" class="tab-btn additional-gallery-category" data-gallery-filter="events" data-gallery-tab>
-          <span data-typewrite data-key="events"></span>
-        </button>
-        <button type="button" class="tab-btn additional-gallery-category" data-gallery-filter="travel" data-gallery-tab>
-          <span data-typewrite data-key="travel"></span>
-        </button>
-        <button type="button" class="tab-btn additional-gallery-category" data-gallery-filter="personal" data-gallery-tab>
-          <span data-typewrite data-key="personal"></span>
-        </button>
-
-        <!-- View All / View Less toggle -->
         <button type="button" class="tab-btn gallery-view-toggle" data-gallery-view-toggle>
           <span data-typewrite data-key="viewAll" data-gallery-view-label="all"></span>
           <span data-typewrite data-key="viewLess" data-gallery-view-label="less" hidden></span>
         </button>
-
       </div>
 
-      <!-- GALLERY GRID -->
-      <div class="gallery-grid-full">
+      <div class="gallery-grid-full" id="galleryGrid"></div>
+      <p class="gallery-empty" id="galleryEmpty" style="display:none"></p>
 
-        <!-- Film black & white -->
-        <article class="gallery-card gallery-enquiry-card reveal-left" data-gallery-category="filmBlackWhite" data-gallery-card="filmBlackWhite1" data-typewrite-group data-i18n-section="galleryPage.cards.filmBlackWhite1">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1000&q=85&auto=format&fit=crop" alt="Black and white film photography" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <a href="/#contact" class="gallery-enquire-btn" data-typewrite data-key="action"></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="gallery-card gallery-enquiry-card reveal-right" data-gallery-category="filmBlackWhite" data-gallery-card="filmBlackWhite2" data-typewrite-group data-i18n-section="galleryPage.cards.filmBlackWhite2">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?w=1000&q=85&auto=format&fit=crop" alt="Black and white film photography" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <a href="/#contact" class="gallery-enquire-btn" data-typewrite data-key="action"></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="gallery-card gallery-enquiry-card reveal-left" data-gallery-category="filmBlackWhite" data-gallery-card="filmBlackWhite3" data-typewrite-group data-i18n-section="galleryPage.cards.filmBlackWhite3">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=1000&q=85&auto=format&fit=crop" alt="Black and white film photography" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <a href="/#contact" class="gallery-enquire-btn" data-typewrite data-key="action"></a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Film colour -->
-        <article class="gallery-card gallery-enquiry-card reveal-right" data-gallery-category="filmColour" data-gallery-card="filmColour1" data-typewrite-group data-i18n-section="galleryPage.cards.filmColour1">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1000&q=85&auto=format&fit=crop" alt="Colour film photography" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <a href="/#contact" class="gallery-enquire-btn" data-typewrite data-key="action"></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="gallery-card gallery-enquiry-card reveal-left" data-gallery-category="filmColour" data-gallery-card="filmColour2" data-typewrite-group data-i18n-section="galleryPage.cards.filmColour2">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=1000&q=85&auto=format&fit=crop" alt="Colour film photography" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <a href="/#contact" class="gallery-enquire-btn" data-typewrite data-key="action"></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="gallery-card gallery-enquiry-card reveal-right" data-gallery-category="filmColour" data-gallery-card="filmColour3" data-typewrite-group data-i18n-section="galleryPage.cards.filmColour3">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1000&q=85&auto=format&fit=crop" alt="Colour film photography" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <a href="/#contact" class="gallery-enquire-btn" data-typewrite data-key="action"></a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Digital -->
-        <article class="gallery-card gallery-enquiry-card reveal-left" data-gallery-category="digital" data-gallery-card="digital1" data-typewrite-group data-i18n-section="galleryPage.cards.digital1">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=1000&q=85&auto=format&fit=crop" alt="Digital photography" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <a href="/#contact" class="gallery-enquire-btn" data-typewrite data-key="action"></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="gallery-card gallery-enquiry-card reveal-right" data-gallery-category="digital" data-gallery-card="digital2" data-typewrite-group data-i18n-section="galleryPage.cards.digital2">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1452780212940-6f5c0d14d848?w=1000&q=85&auto=format&fit=crop" alt="Digital photography" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <a href="/#contact" class="gallery-enquire-btn" data-typewrite data-key="action"></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="gallery-card gallery-enquiry-card reveal-left" data-gallery-category="digital" data-gallery-card="digital3" data-typewrite-group data-i18n-section="galleryPage.cards.digital3">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1000&q=85&auto=format&fit=crop" alt="Digital photography" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <a href="/#contact" class="gallery-enquire-btn" data-typewrite data-key="action"></a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Published -->
-        <article class="gallery-card reveal-right" data-gallery-category="published" data-gallery-card="published1" data-typewrite-group data-i18n-section="galleryPage.cards.published1">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=1000&q=85&auto=format&fit=crop" alt="Published work" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-          </div>
-        </article>
-
-        <article class="gallery-card reveal-left" data-gallery-category="published" data-gallery-card="published2" data-typewrite-group data-i18n-section="galleryPage.cards.published2">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=1000&q=85&auto=format&fit=crop" alt="Published work" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-          </div>
-        </article>
-
-        <article class="gallery-card reveal-right" data-gallery-category="published" data-gallery-card="published3" data-typewrite-group data-i18n-section="galleryPage.cards.published3">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=1000&q=85&auto=format&fit=crop" alt="Published work" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-          </div>
-        </article>
-
-        <!-- Film workshop -->
-        <article class="gallery-card reveal-left" data-gallery-category="filmWorkshop" data-gallery-card="teaching7" data-typewrite-group data-i18n-section="galleryPage.cards.teaching7">
-          <div class="gallery-img-wrap">
-            <img src="/static/img/madras.jpg" alt="Farm Tech Short Films & e-Extension Training Programme" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <span data-typewrite data-key="action"></span>
-              <span class="expand-icon">→</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="gallery-card reveal-right" data-gallery-category="filmWorkshop" data-gallery-card="teaching8" data-typewrite-group data-i18n-section="galleryPage.cards.teaching8">
-          <div class="gallery-img-wrap">
-            <img src="/static/img/461478743_7949396521853891_3373488087757176165_n.jpg" alt="Hands-on editing lab session with workshop participant" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <span data-typewrite data-key="action"></span>
-              <span class="expand-icon">→</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="gallery-card reveal-left" data-gallery-category="filmWorkshop" data-gallery-card="teaching9" data-typewrite-group data-i18n-section="galleryPage.cards.teaching9">
-          <div class="gallery-img-wrap">
-            <img src="/static/img/teaching.JPG" alt="Workshop participant giving remarks with instructor seated nearby" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <span data-typewrite data-key="action"></span>
-              <span class="expand-icon">→</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="gallery-card reveal-right" data-gallery-category="filmWorkshop" data-gallery-card="teaching10" data-typewrite-group data-i18n-section="galleryPage.cards.teaching10">
-          <div class="gallery-img-wrap">
-            <img src="/static/img/editing.jpg" alt="Editing techniques masterclass at Sakthi Polytechnic College" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <span data-typewrite data-key="action"></span>
-              <span class="expand-icon">→</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="gallery-card reveal-left" data-gallery-category="filmWorkshop" data-gallery-card="teaching11" data-typewrite-group data-i18n-section="galleryPage.cards.teaching11">
-          <div class="gallery-img-wrap">
-            <img src="/static/img/new.jpg" alt="Instructor portrait at Sakthi Polytechnic College workshop" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-            <div class="gallery-footer-action">
-              <span data-typewrite data-key="action"></span>
-              <span class="expand-icon">→</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- Award ceremony -->
-        <article class="gallery-card reveal-right" data-gallery-category="awardCeremony" data-gallery-card="awardCeremony1" data-typewrite-group data-i18n-section="galleryPage.cards.awardCeremony1">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1000&q=85&auto=format&fit=crop" alt="Award ceremony" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-          </div>
-        </article>
-
-        <article class="gallery-card reveal-left" data-gallery-category="awardCeremony" data-gallery-card="awardCeremony2" data-typewrite-group data-i18n-section="galleryPage.cards.awardCeremony2">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?w=1000&q=85&auto=format&fit=crop" alt="Award ceremony" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-          </div>
-        </article>
-
-        <article class="gallery-card reveal-right" data-gallery-category="awardCeremony" data-gallery-card="awardCeremony3" data-typewrite-group data-i18n-section="galleryPage.cards.awardCeremony3">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1478146896981-b80fe463b330?w=1000&q=85&auto=format&fit=crop" alt="Award ceremony" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-          </div>
-        </article>
-
-        <!-- Events -->
-        <article class="gallery-card reveal-left" data-gallery-category="events" data-gallery-card="events1" data-typewrite-group data-i18n-section="galleryPage.cards.events1">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1000&q=85&auto=format&fit=crop" alt="Event photography" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-          </div>
-        </article>
-
-        <article class="gallery-card reveal-right" data-gallery-category="events" data-gallery-card="events2" data-typewrite-group data-i18n-section="galleryPage.cards.events2">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1505236858219-8359eb29e329?w=1000&q=85&auto=format&fit=crop" alt="Creative event" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-          </div>
-        </article>
-
-        <article class="gallery-card reveal-left" data-gallery-category="events" data-gallery-card="events3" data-typewrite-group data-i18n-section="galleryPage.cards.events3">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1000&q=85&auto=format&fit=crop" alt="Literary event" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-          </div>
-        </article>
-
-        <!-- Travel -->
-        <article class="gallery-card reveal-right" data-gallery-category="travel" data-gallery-card="travel1" data-typewrite-group data-i18n-section="galleryPage.cards.travel1">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?w=1000&q=85&auto=format&fit=crop" alt="Travel photography" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-          </div>
-        </article>
-
-        <article class="gallery-card reveal-left" data-gallery-category="travel" data-gallery-card="travel2" data-typewrite-group data-i18n-section="galleryPage.cards.travel2">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1000&q=85&auto=format&fit=crop" alt="Travel landscape" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-          </div>
-        </article>
-
-        <article class="gallery-card reveal-right" data-gallery-category="travel" data-gallery-card="travel3" data-typewrite-group data-i18n-section="galleryPage.cards.travel3">
-          <div class="gallery-img-wrap">
-            <img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1000&q=85&auto=format&fit=crop" alt="Travel photography" loading="lazy">
-          </div>
-          <div class="gallery-card-body">
-            <div class="gallery-meta-row">
-              <span class="gallery-badge" data-typewrite data-key="badge"></span>
-              <span class="gallery-date-loc" data-typewrite data-key="meta"></span>
-            </div>
-            <h3 class="gallery-title" data-typewrite data-key="title"></h3>
-            <p class="gallery-mini-desc" data-typewrite data-key="description"></p>
-          </div>
-        </article>
-
-        <!-- Personal — image only -->
-        <article class="gallery-card gallery-image-only reveal-left" data-gallery-category="personal" data-gallery-card="personal1">
-          <div class="gallery-img-wrap">
-            <img src="/static/img/newPotrait.jpg" alt="Personal portrait" loading="lazy">
-          </div>
-        </article>
-
-        <article class="gallery-card gallery-image-only reveal-right" data-gallery-category="personal" data-gallery-card="personal2">
-          <div class="gallery-img-wrap">
-            <img src="/static/img/potrait2.jpg" alt="Personal portrait" loading="lazy">
-          </div>
-        </article>
-
-        <article class="gallery-card gallery-image-only reveal-left" data-gallery-category="personal" data-gallery-card="personal3">
-          <div class="gallery-img-wrap">
-            <img src="/static/img/teaching.JPG" alt="Personal portrait" loading="lazy">
-          </div>
-        </article>
-
-      </div>
     </div>
   </section>
 
-  <!-- ============================================================
-       FOOTER
-       ============================================================ -->
   {% include "partials/footer.html" %}
 
+  <!-- VIEW DETAILS MODAL -->
+  <div class="g-modal" id="detailModal" role="dialog" aria-modal="true" style="display:none">
+    <div class="g-modal-box">
+      <button type="button" class="g-modal-close" data-close aria-label="Close">✕</button>
+      <img id="dImg" alt="">
+      <div class="g-modal-body">
+        <h3 class="gallery-title" id="dTitle"></h3>
+        <p class="gallery-mini-desc" id="dDesc"></p>
+      </div>
+    </div>
+  </div>
+
+<!-- IMAGE VIEWER MODAL -->
+<div class="g-modal" id="imageModal" role="dialog" aria-modal="true" style="display:none">
+  <div class="g-modal-box g-modal-image">
+    <button type="button" class="g-modal-close" data-close aria-label="Close">✕</button>
+    <img id="vImg" alt="" draggable="false">
+    <p class="gallery-title g-modal-caption" id="vName"></p>
+  </div>
+</div>
   <script src="/static/js/translations.js"></script>
   <script src="/static/js/lang.js"></script>
   <script src="/static/js/section-typing.js"></script>
   <script src="/static/js/scroll-reveal.js"></script>
-  <script src="/static/js/gallery.js"></script>
+<script src="/static/js/gallery.js?v=6"></script>
 
   <script>
-    /* ============================================================
-       GALLERY PAGE — FILTER + SMOOTH TRANSITIONS
-       ============================================================ */
-    document.addEventListener('DOMContentLoaded', () => {
-      const filterBtns = document.querySelectorAll('[data-gallery-filter]');
-      const galleryCards = document.querySelectorAll('[data-gallery-category]');
-      const EXCLUSIVE_CATEGORIES = ['teaching']; // hidden from "All Photos", visible only on their own tab
-
-      /* Smooth fade-in for every image once it has actually loaded (page-load transition) */
-      galleryCards.forEach((card) => {
-        const img = card.querySelector('.gallery-img-wrap img');
-        if (img) {
-          const markLoaded = () => img.classList.add('img-loaded');
-          if (img.complete && img.naturalWidth > 0) {
-            markLoaded();
-          } else {
-            img.addEventListener('load', markLoaded);
-            img.addEventListener('error', markLoaded);
-          }
-        }
-      });
-
-      /* Staggered entrance animation for cards as the page loads */
-      function revealCards(cards) {
-        cards.forEach((card, i) => {
-          if (card.style.display === 'none') return;
-          card.classList.remove('card-visible');
-          // force reflow so the transition re-triggers on filter changes
-          void card.offsetWidth;
-          setTimeout(() => card.classList.add('card-visible'), 60 + i * 70);
-        });
-      }
-
-      function applyFilter(filter) {
-        const visibleCards = [];
-        galleryCards.forEach((card) => {
-          const cardCategory = card.getAttribute('data-gallery-category');
-          const isExclusive = EXCLUSIVE_CATEGORIES.includes(cardCategory);
-          /* Exclusive categories (like Teaching) only ever show on their own tab —
-             never inside "All Photos" or any other filter. */
-          const show = isExclusive ? (filter === cardCategory) : (filter === 'all' || cardCategory === filter);
-
-          if (show) {
-            card.style.display = 'flex';
-            visibleCards.push(card);
-          } else {
-            card.classList.remove('card-visible');
-            card.style.display = 'none';
-          }
-        });
-        revealCards(visibleCards);
-      }
-
-      filterBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          filterBtns.forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          applyFilter(btn.getAttribute('data-gallery-filter'));
-        });
-      });
-
-      /* Initial page-load state: default "All Photos" view, excluding exclusive categories */
-      applyFilter('all');
-    });
-
-    /* ============================================================
-       LIGHTBOX MODAL TRIGGER
-       ============================================================ */
-    window.openLightbox = function (imgSrc, title, meta, description) {
-      const lightboxImg = document.getElementById('lightboxImg');
-      lightboxImg.classList.remove('img-loaded');
-      lightboxImg.src = imgSrc;
-      lightboxImg.onload = () => lightboxImg.classList.add('img-loaded');
-      document.getElementById('lightboxTitle').textContent = title;
-      document.getElementById('lightboxMeta').textContent = meta;
-      document.getElementById('lightboxDesc').textContent = description;
-
-      const modal = document.getElementById('galleryLightboxModal');
-      if (modal) {
-        modal.classList.add('active');
-      }
-    };
-
-    /* ============================================================
-       NAVBAR SCROLL PROGRESS + MOBILE MENU
-       ============================================================ */
+    /* NAVBAR SCROLL PROGRESS + MOBILE MENU (unchanged) */
     const navbar = document.querySelector('.navbar');
-
     window.addEventListener('scroll', () => {
       navbar.classList.toggle('scrolled', window.scrollY > 40);
-
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? window.scrollY / docHeight : 0;
-      navbar.style.setProperty('--scroll-progress', progress);
+      navbar.style.setProperty('--scroll-progress', docHeight > 0 ? window.scrollY / docHeight : 0);
     }, { passive: true });
 
     const mobileToggle = document.querySelector('.mobile-toggle');
     const navLinksList = document.querySelector('.nav-links');
-
     if (mobileToggle && navLinksList) {
       mobileToggle.addEventListener('click', () => {
         const isOpen = navLinksList.classList.toggle('open');
         mobileToggle.setAttribute('aria-expanded', isOpen);
         mobileToggle.textContent = isOpen ? '✕' : '☰';
       });
-
-      // Close the menu when a nav link is clicked (mobile only)
       navLinksList.querySelectorAll('a').forEach((link) => {
         link.addEventListener('click', () => {
           navLinksList.classList.remove('open');
@@ -963,6 +702,5 @@
       });
     }
   </script>
-
 </body>
 </html>

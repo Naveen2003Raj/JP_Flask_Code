@@ -362,7 +362,10 @@
         }
     }
 
-
+    // lets the intro loader set the site language (no fade, the page is still hidden)
+    window.setSiteLanguage = function (lang) {
+        applyLanguage(lang, false);
+    };
     document.addEventListener(
         "DOMContentLoaded",
         initLanguage

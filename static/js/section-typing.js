@@ -464,5 +464,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
     );
-
+    // Lets other scripts register groups that were created after page load
+    window.observeTypewriteGroups = function (root) {
+        root.querySelectorAll("[data-typewrite]").forEach(el => {
+            if (!el._originalSourceNodes) {
+                el._originalSourceNodes = Array.from(el.childNodes).map(n => n.cloneNode(true));
+            }
+        });
+        root.querySelectorAll("[data-typewrite-group]").forEach(g => observer.observe(g));
+    };
 });

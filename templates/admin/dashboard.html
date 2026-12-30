@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0d12">
+  <title>Admin Dashboard</title>
+  <meta name="dashboard-version" content="multi-image-v5">
+  <link rel="stylesheet" href="/static/css/variables.css">
+  <link rel="stylesheet" href="/static/css/admin/dashboard.css">
+  <style>
+    /* ============================================================
+       SIDEBAR NAV: glow on hover, glow stays on the clicked item
+       (replaces the white rounded bar on the left)
+       ============================================================ */
+    .side-nav .nav-item::before,
+    .side-nav .nav-item::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    .side-nav .nav-item {
+      border-left: 0 !important;
+      border-radius: 10px;
+      transition: background 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+    }
+
+    .side-nav .nav-item:hover,
+    .side-nav .nav-item:focus-visible {
+      color: #fff;
+      outline: none;
+      background: rgba(255, 255, 255, 0.06) !important;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.28),
+        0 0 16px rgba(255, 255, 255, 0.22),
+        inset 0 0 12px rgba(255, 255, 255, 0.06) !important;
+    }
+
+    .side-nav .nav-item.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.09) !important;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.45),
+        0 0 22px rgba(255, 255, 255, 0.32),
+        inset 0 0 14px rgba(255, 255, 255, 0.1) !important;
+    }
+
+    /* ============================================================
+       SIDEBAR BRAND (the JP logo mark was removed)
+       ============================================================ */
+    .side-brand { gap: 0; }
+
+    /* ============================================================
+       SIDEBAR LAYOUT: the menu scrolls, the footer (email, Back to
+       site, Log out) always stays visible at the bottom, also on
+       phones where the browser bar covers the screen bottom.
+       ============================================================ */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .sidebar .side-brand { flex: 0 0 auto; }
+    .sidebar .side-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+
+    .sidebar .side-foot {
+      flex: 0 0 auto;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 10px !important;
+      margin: 0 !important;
+      padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .side-foot .who {
+      display: block;
+      text-align: center;
+      font-size: 0.8rem;
+      line-height: 1.3;
+      opacity: 0.65;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .side-foot .who:empty { display: none; }
+
+    /* both footer buttons use this one class, so the link and the
+       button look exactly the same (same width, height and font) */
+    .side-foot .foot-btn {
+      -webkit-appearance: none;
+      appearance: none;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100% !important;
+      height: 44px !important;
+      min-height: 44px;
+      margin: 0 !important;
+      padding: 0 14px !important;
+      box-sizing: border-box;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      line-height: 1;
+      color: rgba(255, 255, 255, 0.88) !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      border-radius: 10px !important;
+      text-decoration: none !important;
+      cursor: pointer;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+    }
+    .side-foot .foot-btn:hover,
+    .side-foot .foot-btn:focus-visible {
+      outline: none;
+      color: #fff !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      border-color: rgba(255, 255, 255, 0.5) !important;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 0 16px rgba(255, 255, 255, 0.2);
+    }
+    .side-foot .foot-btn.logout:hover,
+    .side-foot .foot-btn.logout:focus-visible {
+      color: #ff7a7a !important;
+      background: rgba(255, 90, 90, 0.08) !important;
+      border-color: rgba(255, 90, 90, 0.7) !important;
+      box-shadow: 0 0 0 1px rgba(255, 90, 90, 0.35), 0 0 14px rgba(255, 90, 90, 0.25);
+    }
+
+    /* ============================================================
+       SEARCH BAR (inside each .toolbar)
+       ============================================================ */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .search-box {
+      position: relative;
+      flex: 1 1 220px;
+      max-width: 340px;
+      margin-left: auto;
+    }
+    .search-box svg {
+      position: absolute;
+      top: 50%;
+      left: 0.8rem;
+      transform: translateY(-50%);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 0.65rem 0.9rem 0.65rem 2.4rem;
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      color: inherit;
+      font: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .search-box input::placeholder { color: rgba(255, 255, 255, 0.35); }
+    .search-box input:focus {
+      border-color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+    }
+    .toolbar.only-search .search-box { margin-left: 0; max-width: 420px; }
+    @media (max-width: 640px) {
+      .search-box { max-width: none; flex-basis: 100%; margin-left: 0; }
+    }
+
+    /* podcast categories */
+    .pcat-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .pcat { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.5rem 0.35rem 0.8rem;
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; font-size: 0.9rem; }
+    .pcat button { background: none; border: 0; color: inherit; cursor: pointer; opacity: 0.6; display: flex; padding: 4px; }
+    .pcat button:hover, .pcat button:focus-visible { opacity: 1; }
+    .pcat-form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .pcat-form input { flex: 1 1 200px; max-width: 280px; padding: 0.55rem 0.8rem; font: inherit; color: inherit;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- SIDEBAR (becomes a slide-in menu on phones and tablets) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="side-brand">
+        <div><b>Jeeva Ponnuchamy</b><small>Admin dashboard</small></div>
+      </div>
+      <nav class="side-nav">
+        <button type="button" id="navHome" class="nav-item active">Home</button>
+        <button type="button" id="navArticles" class="nav-item">Articles <span class="badge" id="count">0</span></button>
+        <button type="button" id="navTestimonials" class="nav-item">Testimonials <span class="badge" id="tCount">0</span></button>
+        <button type="button" id="navWorks" class="nav-item">Works</button>
+        <button type="button" id="navPodcasts" class="nav-item">Podcast <span class="badge" id="pCount">0</span></button>
+        <button type="button" id="navBooks" class="nav-item">Books <span class="badge" id="bCount">0</span></button>
+        <button type="button" id="navEnquiries" class="nav-item">Enquiries <span class="badge" id="eCount">0</span></button>
+        <button type="button" id="navGallery" class="nav-item">Gallery <span class="badge" id="gCount">0</span></button>
+      </nav>
+      <div class="side-foot">
+        <span id="who" class="who"></span>
+        <a href="/" class="foot-btn back-site">&#8592; Back to site</a>
+        <button type="button" id="logoutBtn" class="foot-btn logout">Log out</button>
+      </div>
+    </aside>
+    <div class="overlay hidden" id="overlay"></div>
+
+    <div class="main">
+      <header class="mobilebar">
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <span class="mb-title" id="mbTitle">Home</span>
+      </header>
+
+      <main class="page">
+
+        <!-- ==================== HOME ==================== -->
+        <section id="homeView">
+          <header class="hello">
+            <p class="hello-date" id="helloDate"></p>
+            <h1>Welcome, <span id="helloName">admin</span></h1>
+            <p class="hello-sub">Here is what is on your site right now.</p>
+          </header>
+          <div class="stats" id="stats"></div>
+        </section>
+
+        <!-- ==================== ARTICLES ==================== -->
+        <section id="articlesView" class="hidden">
+          <div class="page-head">
+            <h2>Articles</h2>
+            <button type="button" id="createBtn" class="btn">+ Create new</button>
+          </div>
+          <div class="toolbar">
+            <label for="aFilter">Show</label>
+            <select id="aFilter">
+              <option value="all">All</option>
+              <option value="article">Articles</option>
+              <option value="newspaper">Newspapers</option>
+            </select>
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input type="search" id="aSearch" placeholder="Search articles…" aria-label="Search articles" autocomplete="off">
+            </div>
+          </div>
+          <div id="cards" class="grid"></div>
+        </section>
+
+        <section id="formView" class="form-section hidden">
+          <div class="form-head">
+            <button type="button" class="back" data-back="articlesView" aria-label="Back to articles">&#8592;</button>
+            <h2 id="formTitle">New article</h2>
+          </div>
+          <form id="articleForm">
+            <div class="field">
+              <label for="a_category">Category</label>
+              <select id="a_category">
+                <option value="article">Article</option>
+                <option value="newspaper">Newspaper</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Images <span class="opt">(optional, up to 10, the first one is the cover)</span></label>
+              <div id="a_imgbox"></div>
+            </div>
+            <div class="field">
+              <label for="a_url">Link <span class="opt">(optional)</span></label>
+              <input id="a_url" type="url" placeholder="https://... link to the original article or newspaper page">
+              <p class="hint" id="a_url_hint"></p>
+            </div>
+
+            <div class="form-cols">
+              <div>
+                <p class="group-title">Tamil</p>
+                <div class="field"><label for="a_title">Title</label><input id="a_title" required></div>
+                <div class="field"><label for="a_excerpt">Tagline</label><textarea id="a_excerpt" rows="2"></textarea></div>
+                <div class="field"><label for="a_body">Description</label><textarea id="a_body" rows="8"></textarea></div>
+              </div>
+              <div>
+                <p class="group-title">English</p>
+                <div class="field"><label for="a_en_title">Title</label><input id="a_en_title"></div>
+                <div class="field"><label for="a_en_excerpt">Tagline</label><textarea id="a_en_excerpt" rows="2"></textarea></div>
+                <div class="field"><label for="a_en_body">Description</label><textarea id="a_en_body" rows="8"></textarea></div>
+              </div>
+            </div>
+
+            <p class="hint">The date is added automatically when you save.</p>
+            <div class="form-actions">
+              <button type="submit" id="aSave" class="btn">Save</button>
+              <button type="button" class="btn secondary" data-back="articlesView">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ==================== TESTIMONIALS ==================== -->
+        <section id="testimonialsView" class="hidden">
+          <div class="page-head">
+            <h2>Testimonials</h2>
+            <button type="button" id="tCreateBtn" class="btn">+ Create new</button>
+          </div>
+          <div class="toolbar">
+            <label for="tFilter">Category</label>
+            <select id="tFilter">
+              <option value="all">All categories</option>
+              <option value="students">Students</option>
+              <option value="film_industry">Film Industry</option>
+              <option value="literature">Literature</option>
+              <option value="none">No category yet</option>
+            </select>
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input type="search" id="tSearch" placeholder="Search testimonials…" aria-label="Search testimonials" autocomplete="off">
+            </div>
+          </div>
+          <div id="tCards" class="grid"></div>
+        </section>
+
+        <section id="tFormView" class="form-section hidden">
+          <div class="form-head">
+            <button type="button" class="back" data-back="testimonialsView" aria-label="Back to testimonials">&#8592;</button>
+            <h2 id="tFormTitle">New testimonial</h2>
+          </div>
+          <form id="tForm">
+            <div class="field">
+              <label for="t_category">Category</label>
+              <select id="t_category" required>
+                <option value="">Select category</option>
+                <option value="students">Students</option>
+                <option value="film_industry">Film Industry</option>
+                <option value="literature">Literature</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Photos <span class="opt">(up to 10, the first one is the cover)</span></label>
+              <div id="t_imgbox"></div>
+            </div>
+
+            <div class="form-cols">
+              <div>
+                <p class="group-title">Tamil</p>
+                <div class="field"><label for="t_username">Name</label><input id="t_username" required></div>
+                <div class="field"><label for="t_tagline">Tagline or profession <span class="opt">(optional)</span></label><input id="t_tagline"></div>
+                <div class="field"><label for="t_review">Review</label><textarea id="t_review" rows="5" required></textarea></div>
+              </div>
+              <div>
+                <p class="group-title">English</p>
+                <div class="field"><label for="t_en_username">Name</label><input id="t_en_username"></div>
+                <div class="field"><label for="t_en_tagline">Tagline or profession <span class="opt">(optional)</span></label><input id="t_en_tagline"></div>
+                <div class="field"><label for="t_en_review">Review</label><textarea id="t_en_review" rows="5"></textarea></div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="tSave" class="btn">Save</button>
+              <button type="button" class="btn secondary" data-back="testimonialsView">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ==================== WORKS ==================== -->
+        <section id="worksView" class="hidden">
+          <div class="page-head">
+            <h2>Works (<span id="wCount">0</span>)</h2>
+            <button type="button" id="wCreateBtn" class="btn">+ Create new</button>
+          </div>
+          <div class="toolbar">
+            <label for="wCategoryFilter">Category</label>
+            <select id="wCategoryFilter">
+              <option value="editor">Editor</option>
+              <option value="writer">Writer</option>
+              <option value="scriptwriter">Scriptwriter</option>
+              <option value="guest_lecture">Guest Lecture</option>
+              <option value="judge">Judge</option>
+              <option value="shortfilms">Short Films</option>
+              <option value="poem">Poem</option>
+            </select>
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input type="search" id="wSearch" placeholder="Search works…" aria-label="Search works" autocomplete="off">
+            </div>
+          </div>
+          <div id="wCards" class="grid"></div>
+        </section>
+
+        <section id="wFormView" class="form-section hidden">
+          <div class="form-head">
+            <button type="button" class="back" data-back="worksView" aria-label="Back to works">&#8592;</button>
+            <h2 id="wFormTitle">New work</h2>
+          </div>
+          <form id="wForm">
+            <div class="field">
+              <label for="w_category">Category</label>
+              <select id="w_category">
+                <option value="editor">Editor</option>
+                <option value="writer">Writer</option>
+                <option value="scriptwriter">Scriptwriter</option>
+                <option value="guest_lecture">Guest Lecture</option>
+                <option value="judge">Judge</option>
+                <option value="shortfilms">Short Films</option>
+                <option value="poem">Poem</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Images <span class="opt">(up to 10, the first one is the cover)</span></label>
+              <div id="w_imgbox"></div>
+            </div>
+            <div class="field">
+              <label for="w_url">Link <span class="opt">(optional)</span></label>
+              <input id="w_url" placeholder="https://...">
+            </div>
+
+            <div class="form-cols">
+              <div>
+                <p class="group-title">English</p>
+                <div class="field"><label for="w_name">Name</label><input id="w_name" required></div>
+                <div class="field"><label for="w_description">Description</label><textarea id="w_description" rows="5" required></textarea></div>
+              </div>
+              <div>
+                <p class="group-title">Tamil</p>
+                <div class="field"><label for="w_ta_name">Name</label><input id="w_ta_name"></div>
+                <div class="field"><label for="w_ta_description">Description</label><textarea id="w_ta_description" rows="5"></textarea></div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="wSave" class="btn">Save</button>
+              <button type="button" class="btn secondary" data-back="worksView">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ==================== PODCAST ==================== -->
+        <section id="podcastView" class="hidden">
+          <div class="page-head">
+            <h2>Podcast</h2>
+            <button type="button" id="pCreateBtn" class="btn">+ Add video</button>
+          </div>
+
+          <p class="group-title">Categories</p>
+          <div id="pCatList" class="pcat-list"></div>
+          <form id="pCatForm" class="pcat-form">
+            <input id="pCatName" placeholder="Category name (English)" aria-label="Category name in English" required>
+            <input id="pCatTaName" placeholder="Category name (Tamil)" aria-label="Category name in Tamil">
+            <button type="submit" id="pCatSave" class="btn sm">Add category</button>
+            <button type="button" id="pCatCancel" class="btn sm secondary hidden">Cancel</button>
+          </form>
+
+          <div class="toolbar">
+            <label for="pFilter">Category</label>
+            <select id="pFilter"></select>
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input type="search" id="pSearch" placeholder="Search episodes…" aria-label="Search episodes" autocomplete="off">
+            </div>
+          </div>
+          <div id="pCards" class="grid"></div>
+        </section>
+
+        <section id="pFormView" class="form-section hidden">
+          <div class="form-head">
+            <button type="button" class="back" data-back="podcastView" aria-label="Back to podcast">&#8592;</button>
+            <h2 id="pFormTitle">New video</h2>
+          </div>
+          <form id="pForm">
+            <div class="field">
+              <label for="p_category">Category <span class="opt">(create new ones on the Podcast page)</span></label>
+              <select id="p_category" required></select>
+            </div>
+            <div class="field">
+              <label for="p_url">YouTube link</label>
+              <input id="p_url" type="url" placeholder="https://www.youtube.com/watch?v=..." required>
+            </div>
+            <div class="field">
+              <label for="p_duration">Duration <span class="opt">(optional, e.g. 44:20)</span></label>
+              <input id="p_duration">
+            </div>
+            <div class="form-cols">
+              <div>
+                <p class="group-title">English</p>
+                <div class="field"><label for="p_name">Title</label><input id="p_name" required></div>
+                <div class="field"><label for="p_description">Description</label><textarea id="p_description" rows="5" required></textarea></div>
+              </div>
+              <div>
+                <p class="group-title">Tamil</p>
+                <div class="field"><label for="p_ta_name">Title</label><input id="p_ta_name"></div>
+                <div class="field"><label for="p_ta_description">Description</label><textarea id="p_ta_description" rows="5"></textarea></div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" id="pSave" class="btn">Save</button>
+              <button type="button" class="btn secondary" data-back="podcastView">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ==================== BOOKS ==================== -->
+        <section id="booksView" class="hidden">
+          <div class="page-head">
+            <h2>Books</h2>
+            <button type="button" id="bCreateBtn" class="btn">+ Create new</button>
+          </div>
+          <div class="toolbar only-search">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input type="search" id="bSearch" placeholder="Search books…" aria-label="Search books" autocomplete="off">
+            </div>
+          </div>
+          <div id="bCards" class="grid"></div>
+        </section>
+
+        <section id="bFormView" class="form-section hidden">
+          <div class="form-head">
+            <button type="button" class="back" data-back="booksView" aria-label="Back to books">&#8592;</button>
+            <h2 id="bFormTitle">New book</h2>
+          </div>
+          <form id="bForm">
+            <div class="field">
+              <label>Images <span class="opt">(up to 10, the first one is the cover)</span></label>
+              <div id="b_imgbox"></div>
+            </div>
+
+            <div class="form-cols">
+              <div>
+                <p class="group-title">English</p>
+                <div class="field"><label for="b_name">Book name</label><input id="b_name" required></div>
+                <div class="field"><label for="b_author">Author</label><input id="b_author" required></div>
+                <div class="field"><label for="b_tagline">Tagline <span class="opt">(optional)</span></label><input id="b_tagline"></div>
+                <div class="field"><label for="b_description">Description</label><textarea id="b_description" rows="6" required></textarea></div>
+              </div>
+              <div>
+                <p class="group-title">Tamil</p>
+                <div class="field"><label for="b_ta_name">Book name</label><input id="b_ta_name"></div>
+                <div class="field"><label for="b_ta_author">Author</label><input id="b_ta_author"></div>
+                <div class="field"><label for="b_ta_tagline">Tagline <span class="opt">(optional)</span></label><input id="b_ta_tagline"></div>
+                <div class="field"><label for="b_ta_description">Description</label><textarea id="b_ta_description" rows="6"></textarea></div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="bSave" class="btn">Save</button>
+              <button type="button" class="btn secondary" data-back="booksView">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ==================== ENQUIRIES ==================== -->
+        <section id="enquiriesView" class="hidden">
+          <div class="page-head">
+            <h2>Enquiries</h2>
+          </div>
+          <div class="toolbar">
+            <label for="eFilter">Show</label>
+            <select id="eFilter">
+              <option value="all">All enquiries</option>
+              <option value="book">Book enquiries</option>
+              <option value="general">General enquiries</option>
+              <option value="gallery">Gallery enquiries</option>
+            </select>
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input type="search" id="eSearch" placeholder="Search name, phone, email, message…" aria-label="Search enquiries" autocomplete="off">
+            </div>
+          </div>
+          <div id="eCards" class="grid"></div>
+        </section>
+
+        <!-- ==================== GALLERY ==================== -->
+        <section id="galleryView" class="hidden">
+          <div class="page-head">
+            <h2>Gallery</h2>
+            <button type="button" id="gCreateBtn" class="btn">+ Create new</button>
+          </div>
+          <div class="toolbar">
+            <label for="gFilter">Category</label>
+            <select id="gFilter"></select>
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input type="search" id="gSearch" placeholder="Search photos…" aria-label="Search gallery" autocomplete="off">
+            </div>
+          </div>
+          <div id="gCards" class="grid"></div>
+        </section>
+
+        <section id="gFormView" class="form-section hidden">
+          <div class="form-head">
+            <button type="button" class="back" data-back="galleryView" aria-label="Back to gallery">&#8592;</button>
+            <h2 id="gFormTitle">New photo</h2>
+          </div>
+          <form id="gForm">
+            <div class="field">
+              <label for="gCategory">Category</label>
+              <select id="gCategory" required></select>
+            </div>
+            <div class="field">
+              <label>Images <span class="opt">(up to 10, the first one is the cover)</span></label>
+              <div id="g_imgbox"></div>
+            </div>
+
+            <div id="gNameBox" class="form-cols">
+              <div class="field"><label for="gName">Image name</label><input id="gName"></div>
+              <div class="field"><label for="gTaName">Tamil name <span class="opt">(optional)</span></label><input id="gTaName"></div>
+            </div>
+            <div id="gDescBox" class="form-cols">
+              <div class="field"><label for="gDesc">Description</label><textarea id="gDesc" rows="4"></textarea></div>
+              <div class="field"><label for="gTaDesc">Tamil description <span class="opt">(optional)</span></label><textarea id="gTaDesc" rows="4"></textarea></div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="gSave" class="btn">Save</button>
+              <button type="button" class="btn secondary" data-back="galleryView">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- toasts -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- image preview -->
+  <div id="imgModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" class="modal-close" id="imgModalClose" aria-label="Close preview">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <img id="imgModalImg" alt="Preview">
+  </div>
+
+  <!-- confirm dialog -->
+  <div id="confirmModal" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="cTitle" aria-describedby="cText">
+    <div class="dialog">
+      <h3 id="cTitle">Delete this item?</h3>
+      <p id="cText"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="cNo">Cancel</button>
+        <button type="button" class="btn solid-danger" id="cYes">Yes, delete</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+
+const MAX_MB = 3;                                  // keep in sync with MAX_IMAGE in app.py
+const MAX_IMAGES = 10;                             // keep in sync with MAX_IMAGES_PER_ITEM in app.py
+const ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'webp'];
+
+const ICON_EDIT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+const ICON_DEL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg>';
+const ICON_CHECK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+/* ==================== TOASTS ==================== */
+function toast(text, type) {
+  type = type || 'success';
+  const t = el('div', 'toast ' + (type === 'error' ? 'error' : ''));
+  t.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  const x = el('button', 'toast-x', '×');
+  x.type = 'button';
+  x.setAttribute('aria-label', 'Dismiss');
+  t.append(el('span', 'toast-ic', type === 'error' ? '!' : '✓'), el('span', '', text), x);
+  $('toasts').appendChild(t);
+  const close = () => { t.classList.add('out'); setTimeout(() => t.remove(), 250); };
+  x.onclick = close;
+  setTimeout(close, type === 'error' ? 5000 : 3000);
+}
+
+/* ==================== CONFIRM DIALOG ==================== */
+let confirmDone = null;
+function confirmBox(opts) {
+  return new Promise((resolve) => {
+    $('cTitle').textContent = opts.title;
+    $('cText').textContent = opts.text;
+    $('cYes').textContent = opts.yes || 'Yes, delete';
+    $('cNo').textContent = opts.no || 'Cancel';
+    $('confirmModal').classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    $('cNo').focus();
+    confirmDone = (answer) => {
+      $('confirmModal').classList.add('hidden');
+      document.body.classList.remove('modal-open');
+      confirmDone = null;
+      resolve(answer);
+    };
+  });
+}
+$('cYes').onclick = () => confirmDone && confirmDone(true);
+$('cNo').onclick = () => confirmDone && confirmDone(false);
+$('confirmModal').onclick = (e) => { if (e.target === $('confirmModal') && confirmDone) confirmDone(false); };
+
+/* ==================== IMAGE PREVIEW ==================== */
+function openPreview(src) {
+  $('imgModalImg').src = src;
+  $('imgModal').classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  $('imgModalClose').focus();
+}
+function closePreview() {
+  $('imgModal').classList.add('hidden');
+  $('imgModalImg').removeAttribute('src');
+  document.body.classList.remove('modal-open');
+}
+$('imgModal').onclick = (e) => { if (e.target === $('imgModal')) closePreview(); };
+$('imgModalClose').onclick = closePreview;
+
+/* ==================== NAVIGATION ==================== */
+const VIEWS = ['homeView', 'articlesView', 'formView', 'testimonialsView', 'tFormView', 'worksView', 'wFormView', 'podcastView', 'pFormView', 'booksView', 'bFormView', 'enquiriesView', 'galleryView', 'gFormView'];
+const NAV_FOR = {
+  homeView: 'navHome',
+  articlesView: 'navArticles', formView: 'navArticles',
+  testimonialsView: 'navTestimonials', tFormView: 'navTestimonials',
+  worksView: 'navWorks', wFormView: 'navWorks',
+  podcastView: 'navPodcasts', pFormView: 'navPodcasts',
+  booksView: 'navBooks', bFormView: 'navBooks',
+  enquiriesView: 'navEnquiries',
+  galleryView: 'navGallery', gFormView: 'navGallery'
+};
+const TITLE_FOR = {
+  navHome: 'Home', navArticles: 'Articles', navTestimonials: 'Testimonials', navWorks: 'Works',
+  navPodcasts: 'Podcast', navBooks: 'Books', navEnquiries: 'Enquiries', navGallery: 'Gallery'
+};
+
+function openMenu() {
+  $('sidebar').classList.add('open');
+  $('overlay').classList.remove('hidden');
+  $('menuBtn').setAttribute('aria-expanded', 'true');
+}
+function closeMenu() {
+  $('sidebar').classList.remove('open');
+  $('overlay').classList.add('hidden');
+  $('menuBtn').setAttribute('aria-expanded', 'false');
+}
+$('menuBtn').onclick = openMenu;
+$('overlay').onclick = closeMenu;
+
+function showOnly(id) {
+  VIEWS.forEach((v) => $(v).classList.toggle('hidden', v !== id));
+  const nav = NAV_FOR[id];
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.id === nav));
+  $('mbTitle').textContent = TITLE_FOR[nav] || '';
+  closeMenu();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-back]').forEach((b) => { b.onclick = () => showOnly(b.dataset.back); });
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (confirmDone) confirmDone(false);
+  else if (!$('imgModal').classList.contains('hidden')) closePreview();
+  else closeMenu();
+});
+
+function goLogin() { window.location.href = '/admin/login'; }
+
+/* ==================== API + SAVE HELPERS ==================== */
+async function api(url, method, body) {
+  let r;
+  try {
+    r = await fetch(url, {
+      method: method || 'GET',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch (err) {
+    toast('Network error. Check your connection and try again.', 'error');
+    return null;
+  }
+  if (r.status === 401) { goLogin(); return null; }
+  const data = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, data: data };
+}
+
+/* disables the Save button while saving and turns any error into a toast */
+async function runSave(btn, job) {
+  if (btn.disabled) return;
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  try { await job(); }
+  catch (err) { toast(err.message || 'Something went wrong', 'error'); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+
+/* shows "Added successfully" or "Updated successfully", then returns to the list */
+function finish(r, editing, reload, view) {
+  if (!r) return;
+  if (r.ok) {
+    toast(editing ? 'Updated successfully' : 'Added successfully');
+    reload();
+    showOnly(view);
+  } else {
+    toast('Save failed: ' + (r.data.error || r.status), 'error');
+  }
+}
+
+/* asks "do you want to delete?", then shows "Deleted successfully" */
+async function removeItem(url, label, reload) {
+  const yes = await confirmBox({
+    title: 'Delete this item?',
+    text: 'Do you want to delete "' + label + '"? This cannot be undone.'
+  });
+  if (!yes) return;
+  const r = await api(url, 'DELETE');
+  if (!r) return;
+  if (r.ok) { toast('Deleted successfully'); reload(); }
+  else toast('Delete failed: ' + (r.data.error || r.status), 'error');
+}
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+/* ==================== SEARCH HELPERS ==================== */
+/* the text typed in a search box (lower case, trimmed) */
+const searchOf = (id) => $(id).value.trim().toLowerCase();
+/* true when the search is empty or any of the given texts contains it */
+const hit = (q, parts) => !q || parts.filter(Boolean).join(' ').toLowerCase().indexOf(q) !== -1;
+const NO_MATCH = 'No matches found. Try a different search.';
+
+/* ==================== CARD GRID ==================== */
+function gridOf(box, items, map, emptyText) {
+  box.innerHTML = '';
+  if (!items.length) {
+    box.appendChild(el('p', 'empty', emptyText || 'Nothing here yet. Use "+ Create new" to add the first one.'));
+    return;
+  }
+  items.forEach((it) => {
+    const o = map(it);
+    const c = el('article', 'gcard' + (o.round ? ' round' : ''));
+    c.innerHTML =
+      '<div class="gcard-img"></div>' +
+      '<div class="gcard-body"><span class="tag"></span><h3></h3><p class="sub"></p><p class="txt"></p></div>' +
+      '<div class="gcard-actions">' +
+      '<button type="button" class="btn sm secondary edit">' + ICON_EDIT + 'Edit</button>' +
+      '<button type="button" class="btn sm danger del">' + ICON_DEL + 'Delete</button></div>';
+    const imgBox = c.querySelector('.gcard-img');
+    if (o.img) {
+      const im = document.createElement('img');
+      im.src = o.img; im.alt = ''; im.loading = 'lazy'; im.title = 'Click to preview';
+      im.onclick = () => openPreview(o.img);
+      im.onerror = () => { imgBox.innerHTML = ''; imgBox.classList.add('noimg'); };
+      imgBox.appendChild(im);
+    } else {
+      imgBox.classList.add('noimg');
+    }
+    const fill = (sel, text) => {
+      const n = c.querySelector(sel);
+      if (text) n.textContent = text; else n.remove();
+    };
+    fill('.tag', o.tag);
+    fill('h3', o.title || '');
+    fill('.sub', o.sub);
+    fill('.txt', o.text);
+    c.querySelector('.edit').onclick = o.onEdit;
+    c.querySelector('.del').onclick = o.onDelete;
+    box.appendChild(c);
+  });
+}
+
+/* image count text for card tags, e.g. "3 images" (empty when only one) */
+const imgCountTag = (doc) => {
+  const n = (doc.images || []).length;
+  return n > 1 ? n + ' images' : '';
+};
+
+/* ==================== IMAGE PICKER ====================
+   FEATURE: MULTI-IMAGE UPLOAD  (keep in sync with app.py)
+   - drag and drop, or click to browse (several files at once)
+   - or paste an image URL
+   - every image gets a sequence number (1, 2, 3 ...); adding more
+     images later keeps counting; the first image is the cover
+   - drag the tiles, or use the arrow buttons (better on phones),
+     to change the order
+   - files are uploaded only when you press Save, in the order shown;
+     resolve() returns the final ordered list of URLs
+   - the list is sent to the server as `images` (max MAX_IMAGES)
+*/
+async function uploadFile(f, folder) {
+  const fd = new FormData();
+  fd.append('image', f);
+  fd.append('folder', folder);
+  let r;
+  try { r = await fetch('/api/admin/upload', { method: 'POST', body: fd }); }
+  catch (err) { throw new Error('Network error while uploading ' + f.name); }
+  if (r.status === 401) { goLogin(); throw new Error('Login required'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(f.name + ': ' + (d.error || 'upload failed'));
+  return d.url;
+}
+
+function picker(box, opts) {
+  const folder = (opts && opts.folder) || 'misc';
+  const max = (opts && opts.max) || 1;
+  const multi = max > 1;
+  let items = [];                 // { id, kind: 'file' | 'url' | 'saved', src, file }
+  let uid = 0;
+  let dragFrom = null;
+
+  box.className = 'picker';
+  box.innerHTML =
+    '<div class="pk-drop" tabindex="0" role="button" aria-label="Add images">' +
+    '<strong></strong><span>or click to browse</span>' +
+    '<small>JPG, PNG or WEBP, up to ' + MAX_MB + ' MB' + (multi ? ' each, up to ' + max + ' images' : '') + '</small></div>' +
+    '<div class="pk-url"><input type="url" placeholder="Or paste an image URL"><button type="button" class="btn sm secondary">Add URL</button></div>' +
+    '<div class="pk-meta"></div>' +
+    '<div class="pk-list"></div>';
+
+  const drop = box.querySelector('.pk-drop');
+  const dropTitle = drop.querySelector('strong');
+  const urlIn = box.querySelector('.pk-url input');
+  const urlBtn = box.querySelector('.pk-url button');
+  const meta = box.querySelector('.pk-meta');
+  const list = box.querySelector('.pk-list');
+
+  const file = document.createElement('input');
+  file.type = 'file';
+  file.accept = '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp';
+  file.multiple = multi;
+  file.style.display = 'none';
+  box.appendChild(file);
+
+  const release = (it) => { if (it.kind === 'file') URL.revokeObjectURL(it.src); };
+  const isFull = () => multi && items.length >= max;
+
+  function place(it) {
+    if (multi) items.push(it);
+    else { items.forEach(release); items = [it]; }
+  }
+  function move(from, to) {
+    if (from === to || to < 0 || to >= items.length) return;
+    const it = items.splice(from, 1)[0];
+    items.splice(to, 0, it);
+    render();
+  }
+
+  function addFiles(fileList) {
+    const files = Array.prototype.slice.call(fileList);
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      if (ALLOWED_EXT.indexOf(ext) === -1) { toast(f.name + ': only JPG, PNG or WEBP images are allowed', 'error'); continue; }
+      if (f.size > MAX_MB * 1024 * 1024) { toast(f.name + ': image must be ' + MAX_MB + ' MB or less', 'error'); continue; }
+      if (isFull()) { toast('You can add up to ' + max + ' images', 'error'); break; }
+      place({ id: ++uid, kind: 'file', src: URL.createObjectURL(f), file: f });
+      if (!multi) break;
+    }
+    render();
+  }
+
+  function addUrl() {
+    const v = urlIn.value.trim();
+    if (!/^https?:\/\//i.test(v)) { toast('Image URL must start with http:// or https://', 'error'); return; }
+    if (isFull()) { toast('You can add up to ' + max + ' images', 'error'); return; }
+    if (items.some((i) => i.src === v)) { toast('That image is already added', 'error'); return; }
+    place({ id: ++uid, kind: 'url', src: v });
+    urlIn.value = '';
+    render();
+  }
+
+  function tileButton(label, text, cls) {
+    const b = el('button', cls || '', text);
+    b.type = 'button';
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    return b;
+  }
+
+  function render() {
+    list.innerHTML = '';
+    items.forEach((it, i) => {
+      const t = el('div', 'pk-tile');
+      t.draggable = items.length > 1;
+
+      const img = document.createElement('img');
+      img.src = it.src; img.alt = 'Image ' + (i + 1); img.draggable = false; img.title = 'Click to preview';
+      img.onclick = () => openPreview(it.src);
+
+      t.append(img, el('span', 'pk-num', String(i + 1)));
+      if (it.kind === 'url') t.append(el('span', 'pk-kind', 'URL'));
+      if (it.kind === 'file') t.append(el('span', 'pk-kind', 'New'));
+      if (multi && i === 0) t.append(el('span', 'pk-cover', 'Cover'));
+
+      const bar = el('div', 'pk-bar');
+      const left = tileButton('Move earlier', '‹');
+      const rm = tileButton('Remove image', '×', 'pk-rm');
+      const right = tileButton('Move later', '›');
+      left.disabled = i === 0;
+      right.disabled = i === items.length - 1;
+      left.onclick = () => move(i, i - 1);
+      right.onclick = () => move(i, i + 1);
+      rm.onclick = () => { release(it); items.splice(i, 1); render(); };
+      if (items.length < 2) { left.style.visibility = 'hidden'; right.style.visibility = 'hidden'; }
+      bar.append(left, rm, right);
+      t.append(bar);
+
+      t.addEventListener('dragstart', (e) => {
+        dragFrom = i;
+        t.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', 'reorder');
+      });
+      t.addEventListener('dragend', () => {
+        dragFrom = null;
+        t.classList.remove('dragging');
+        list.querySelectorAll('.over').forEach((n) => n.classList.remove('over'));
+      });
+      t.addEventListener('dragover', (e) => {
+        if (dragFrom === null) return;
+        e.preventDefault();
+        t.classList.add('over');
+      });
+      t.addEventListener('dragleave', () => t.classList.remove('over'));
+      t.addEventListener('drop', (e) => {
+        if (dragFrom === null) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const from = dragFrom;
+        dragFrom = null;
+        move(from, i);
+      });
+
+      list.appendChild(t);
+    });
+
+    box.classList.toggle('full', isFull());
+    dropTitle.textContent = multi
+      ? (items.length ? 'Drop more images here to add them' : 'Drag and drop images here')
+      : (items.length ? 'Drop a new image here to replace it' : 'Drag and drop an image here');
+    meta.textContent = '';
+    if (multi) {
+      meta.appendChild(el('span', '', items.length + ' of ' + max + ' images'));
+      if (items.length > 1) meta.appendChild(el('span', '', 'Drag the images, or use the arrows, to change the order'));
+    }
+  }
+
+  /* browse + drag and drop for files */
+  drop.onclick = () => file.click();
+  drop.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } };
+  file.onchange = () => { addFiles(file.files); file.value = ''; };
+  drop.addEventListener('dragover', (e) => {
+    if (!e.dataTransfer || Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') === -1) return;
+    e.preventDefault();
+    drop.classList.add('over');
+  });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  });
+
+  urlBtn.onclick = addUrl;
+  urlIn.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addUrl(); } };
+
+  render();
+
+  return {
+    count: () => items.length,
+    raw: () => items.slice(),
+    clear: () => { items.forEach(release); items = []; urlIn.value = ''; render(); },
+    /* fill with images that are already saved (a string or a list of URLs) */
+    set: (v) => {
+      items.forEach(release);
+      const urls = Array.isArray(v) ? v : (v ? [v] : []);
+      items = urls.map((u) => ({ id: ++uid, kind: 'saved', src: u }));
+      urlIn.value = '';
+      render();
+    },
+    /* uploads new files (in the order shown) and returns every URL in order */
+    resolve: async () => {
+      try {
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          if (it.kind === 'file') {
+            const url = await uploadFile(it.file, folder);
+            URL.revokeObjectURL(it.src);
+            it.kind = 'saved'; it.src = url; it.file = null;
+          }
+        }
+      } finally { render(); }
+      return items.map((i) => i.src);
+    }
+  };
+}
+
+/* every picker now accepts many images */
+const aImg = picker($('a_imgbox'), { folder: 'articles', max: MAX_IMAGES });
+const tImg = picker($('t_imgbox'), { folder: 'testimonials', max: MAX_IMAGES });
+const wImg = picker($('w_imgbox'), { folder: 'works', max: MAX_IMAGES });
+const bImg = picker($('b_imgbox'), { folder: 'books', max: MAX_IMAGES });
+const gImg = picker($('g_imgbox'), { folder: 'gallery', max: MAX_IMAGES });
+
+/* ==================== HOME (counts only) ==================== */
+async function loadHome() {
+  const r = await api('/api/admin/stats');
+  if (!r || !r.ok) return;
+  const s = r.data;
+  $('count').textContent = s.articles.total;
+  $('tCount').textContent = s.testimonials;
+  $('bCount').textContent = s.books;
+  $('gCount').textContent = s.gallery;
+  $('eCount').textContent = s.enquiries.unread;
+
+  const cards = [
+    ['Articles', s.articles.total, 'articles and newspapers', 'navArticles'],
+    ['Testimonials', s.testimonials, 'on the site', 'navTestimonials'],
+    ['Works', s.works.total, 'in ' + Object.keys(s.works.byCategory).length + ' categories', 'navWorks'],
+    ['Books', s.books, 'listed', 'navBooks'],
+    ['Gallery', s.gallery, 'photos', 'navGallery'],
+    ['Enquiries', s.enquiries.total, s.enquiries.unread ? s.enquiries.unread + ' unread' : 'all read', 'navEnquiries', s.enquiries.unread > 0]
+  ];
+  const stats = $('stats');
+  stats.innerHTML = '';
+  cards.forEach((c) => {
+    const b = el('button', 'stat');
+    b.type = 'button';
+    b.append(el('span', 'stat-label', c[0]), el('span', 'stat-num', String(c[1])), el('span', 'stat-note' + (c[4] ? ' alert' : ''), c[2]));
+    b.onclick = () => $(c[3]).click();
+    stats.appendChild(b);
+  });
+}
+$('navHome').onclick = () => { showOnly('homeView'); loadHome(); };
+
+/* ==================== ARTICLES ==================== */
+let editingSlug = null;
+let allArticles = [];
+
+function renderArticles() {
+  const f = $('aFilter').value;
+  const q = searchOf('aSearch');
+  const items = allArticles.filter((a) => {
+    if (f !== 'all' && (a.category || 'article') !== f) return false;
+    const en = (a.translations || {}).en || {};
+    return hit(q, [a.title, en.title, a.excerpt, en.excerpt, a.category]);
+  });
+  gridOf($('cards'), items, (a) => ({
+    img: a.imagePath,
+    tag: a.category === 'newspaper' ? 'Newspaper' : 'Article',
+    title: a.title,
+    sub: ((a.translations || {}).en || {}).title,
+    text: fmtDate(a.publishedAt || a.createdAt),
+    onEdit: () => editArticle(a.slug),
+    onDelete: () => removeItem('/api/admin/contents/' + encodeURIComponent(a.slug), a.title, loadArticles)
+  }), q ? NO_MATCH : undefined);
+}
+async function loadArticles() {
+  const r = await api('/api/admin/contents');
+  if (!r || !r.ok) return;
+  allArticles = r.data;
+  $('count').textContent = allArticles.length;
+  renderArticles();
+}
+async function editArticle(slug) {
+  const r = await api('/api/contents/' + encodeURIComponent(slug) + '?lang=ta');
+  if (!r || !r.ok) { toast('Could not load this article', 'error'); return; }
+  const a = r.data;
+  const en = (a.translations || {}).en || {};
+  editingSlug = slug;
+  $('formTitle').textContent = 'Edit article';
+  $('a_category').value = a.category || 'article';
+  syncArticleLinkHint();
+  aImg.set(a.images || a.imagePath || '');
+  $('a_url').value = a.url || '';
+  $('a_title').value = a.title || '';
+  $('a_excerpt').value = a.excerpt || '';
+  $('a_body').value = (a.body && a.body.text) || '';
+  $('a_en_title').value = en.title || '';
+  $('a_en_excerpt').value = en.excerpt || '';
+  $('a_en_body').value = en.bodyText || '';
+  showOnly('formView');
+}
+$('navArticles').onclick = () => { $('aSearch').value = ''; showOnly('articlesView'); loadArticles(); };
+/* explains what the optional link does for the chosen category */
+function syncArticleLinkHint() {
+  $('a_url_hint').textContent = $('a_category').value === 'newspaper'
+    ? 'Newspaper: the "Read Article" button on the Works page opens this link directly.'
+    : 'Article: this link is shown inside the article page.';
+}
+$('a_category').onchange = syncArticleLinkHint;
+$('aFilter').onchange = renderArticles;
+$('aSearch').oninput = renderArticles;
+$('createBtn').onclick = () => {
+  $('articleForm').reset();
+  aImg.clear();
+  editingSlug = null;
+  $('formTitle').textContent = 'New article';
+  syncArticleLinkHint();
+  showOnly('formView');
+};
+$('articleForm').onsubmit = (e) => {
+  e.preventDefault();
+  runSave($('aSave'), async () => {
+    const images = await aImg.resolve();            // images are optional for articles
+    const editing = !!editingSlug;
+    const r = await api(
+      editing ? '/api/admin/contents/' + encodeURIComponent(editingSlug) : '/api/admin/contents',
+      editing ? 'PUT' : 'POST',
+      {
+        category: $('a_category').value,
+        images: images,
+        url: $('a_url').value.trim(),
+        title: $('a_title').value,
+        excerpt: $('a_excerpt').value,
+        bodyText: $('a_body').value,
+        translations: { en: {
+          title: $('a_en_title').value,
+          excerpt: $('a_en_excerpt').value,
+          bodyText: $('a_en_body').value
+        } }
+      });
+    finish(r, editing, loadArticles, 'articlesView');
+  });
+};
+
+/* ==================== TESTIMONIALS ==================== */
+let editingId = null;
+let allTestimonials = [];
+const TCAT = { students: 'Students', film_industry: 'Film Industry', literature: 'Literature' };
+
+function renderTestimonials() {
+  const f = $('tFilter').value;
+  const q = searchOf('tSearch');
+  const items = allTestimonials.filter((t) => {
+    if (f === 'none' && t.category) return false;
+    if (f !== 'all' && f !== 'none' && t.category !== f) return false;
+    const en = (t.translations && t.translations.en) || {};
+    return hit(q, [t.username, en.username, t.tagline, en.tagline, t.review, en.review, TCAT[t.category]]);
+  });
+  gridOf($('tCards'), items, (t) => {
+    const en = (t.translations && t.translations.en) || {};
+    return {
+      round: true,
+      img: t.imagePath,
+      tag: TCAT[t.category] || 'No category',
+      title: t.username,
+      sub: [en.username, t.tagline].filter(Boolean).join(' · '),
+      text: t.review,
+      onEdit: () => {
+        editingId = t._id;
+        $('tFormTitle').textContent = 'Edit testimonial';
+        $('t_category').value = t.category || '';
+        tImg.set(t.images || t.imagePath || '');
+        $('t_username').value = t.username || '';
+        $('t_tagline').value = t.tagline || '';
+        $('t_review').value = t.review || '';
+        $('t_en_username').value = en.username || '';
+        $('t_en_tagline').value = en.tagline || '';
+        $('t_en_review').value = en.review || '';
+        showOnly('tFormView');
+      },
+      onDelete: () => removeItem('/api/admin/testimonials/' + t._id, t.username, loadTestimonials)
+    };
+  }, q ? NO_MATCH : undefined);
+}
+async function loadTestimonials() {
+  const r = await api('/api/testimonials');
+  if (!r || !r.ok) return;
+  allTestimonials = r.data;
+  $('tCount').textContent = allTestimonials.length;
+  renderTestimonials();
+}
+$('navTestimonials').onclick = () => { $('tSearch').value = ''; showOnly('testimonialsView'); loadTestimonials(); };
+$('tFilter').onchange = renderTestimonials;
+$('tSearch').oninput = renderTestimonials;
+$('tCreateBtn').onclick = () => {
+  $('tForm').reset();
+  tImg.clear();
+  editingId = null;
+  $('tFormTitle').textContent = 'New testimonial';
+  if (['students', 'film_industry', 'literature'].indexOf($('tFilter').value) !== -1) {
+    $('t_category').value = $('tFilter').value;      // start with the tab you are viewing
+  }
+  showOnly('tFormView');
+};
+$('tForm').onsubmit = (e) => {
+  e.preventDefault();
+  if (!$('t_category').value) { toast('Please choose a category', 'error'); return; }
+  if (!tImg.count()) { toast('Please add at least one photo (upload or URL)', 'error'); return; }
+  runSave($('tSave'), async () => {
+    const images = await tImg.resolve();
+    const editing = !!editingId;
+    const r = await api(
+      editing ? '/api/admin/testimonials/' + editingId : '/api/admin/testimonials',
+      editing ? 'PUT' : 'POST',
+      {
+        category: $('t_category').value,
+        images: images,
+        username: $('t_username').value,
+        tagline: $('t_tagline').value,
+        review: $('t_review').value,
+        translations: { en: {
+          username: $('t_en_username').value,
+          tagline: $('t_en_tagline').value,
+          review: $('t_en_review').value
+        } }
+      });
+    finish(r, editing, loadTestimonials, 'testimonialsView');
+  });
+};
+
+/* ==================== WORKS ==================== */
+let editingWorkId = null;
+let allWorks = [];
+
+function renderWorks() {
+  const q = searchOf('wSearch');
+  const items = allWorks.filter((w) => {
+    const ta = (w.translations && w.translations.ta) || {};
+    return hit(q, [w.name, ta.name, w.description, ta.description]);
+  });
+  gridOf($('wCards'), items, (w) => {
+    const ta = (w.translations && w.translations.ta) || {};
+    return {
+      img: w.imagePath,
+      tag: imgCountTag(w),
+      title: w.name,
+      sub: ta.name,
+      text: w.description,
+      onEdit: () => {
+        editingWorkId = w._id;
+        $('wFormTitle').textContent = 'Edit work';
+        $('w_category').value = w.category;
+        $('w_category').disabled = true;
+        wImg.set(w.images || w.imagePath || '');
+        $('w_name').value = w.name || '';
+        $('w_description').value = w.description || '';
+        $('w_url').value = w.url || '';
+        $('w_ta_name').value = ta.name || '';
+        $('w_ta_description').value = ta.description || '';
+        showOnly('wFormView');
+      },
+      onDelete: () => removeItem('/api/admin/works/' + w.category + '/' + w._id, w.name, loadWorks)
+    };
+  }, q ? NO_MATCH : undefined);
+}
+async function loadWorks() {
+  const category = $('wCategoryFilter').value;
+  const r = await api('/api/admin/works/' + category);
+  if (!r || !r.ok) return;
+  allWorks = r.data;
+  $('wCount').textContent = allWorks.length;
+  renderWorks();
+}
+$('navWorks').onclick = () => { $('wSearch').value = ''; showOnly('worksView'); loadWorks(); };
+$('wCategoryFilter').onchange = loadWorks;
+$('wSearch').oninput = renderWorks;
+$('wCreateBtn').onclick = () => {
+  $('wForm').reset();
+  wImg.clear();
+  editingWorkId = null;
+  $('wFormTitle').textContent = 'New work';
+  $('w_category').value = $('wCategoryFilter').value;
+  $('w_category').disabled = false;
+  showOnly('wFormView');
+};
+$('wForm').onsubmit = (e) => {
+  e.preventDefault();
+  if (!wImg.count()) { toast('Please add at least one image (upload or URL)', 'error'); return; }
+  runSave($('wSave'), async () => {
+    const category = $('w_category').value;
+    const images = await wImg.resolve();
+    const editing = !!editingWorkId;
+    const r = await api(
+      editing ? '/api/admin/works/' + category + '/' + editingWorkId : '/api/admin/works/' + category,
+      editing ? 'PUT' : 'POST',
+      {
+        images: images,
+        name: $('w_name').value,
+        description: $('w_description').value,
+        url: $('w_url').value,
+        translations: { ta: { name: $('w_ta_name').value, description: $('w_ta_description').value } }
+      });
+    $('wCategoryFilter').value = category;
+    finish(r, editing, loadWorks, 'worksView');
+  });
+};
+
+/* ==================== PODCAST ==================== */
+let editingPodcastId = null;
+let editingPCatId = null;
+let allPodcasts = [];
+let allPCats = [];
+
+const pCatName = (id) => (allPCats.find((c) => c._id === id) || {}).name;
+
+function fillSelect(select, first, value) {
+  select.innerHTML = '';
+  select.append(new Option(first[1], first[0]));
+  allPCats.forEach((c) => select.append(new Option(c.name, c._id)));
+  select.value = allPCats.some((c) => c._id === value) ? value : first[0];
+}
+
+function resetPCatForm() {
+  $('pCatForm').reset();
+  editingPCatId = null;
+  $('pCatSave').textContent = 'Add category';
+  $('pCatCancel').classList.add('hidden');
+}
+
+function renderPCats() {
+  const box = $('pCatList');
+  box.innerHTML = '';
+  if (!allPCats.length) box.appendChild(el('p', 'empty', 'No categories yet. Add one before adding videos.'));
+  allPCats.forEach((c) => {
+    const ta = (c.translations && c.translations.ta && c.translations.ta.name) || '';
+    const chip = el('div', 'pcat');
+    chip.appendChild(el('span', '', c.name + (ta ? ' · ' + ta : '') + ' (' + c.count + ')'));
+    const edit = el('button');
+    edit.type = 'button';
+    edit.innerHTML = ICON_EDIT;
+    edit.setAttribute('aria-label', 'Rename ' + c.name);
+    edit.onclick = () => {
+      editingPCatId = c._id;
+      $('pCatName').value = c.name;
+      $('pCatTaName').value = ta;
+      $('pCatSave').textContent = 'Update category';
+      $('pCatCancel').classList.remove('hidden');
+      $('pCatName').focus();
+    };
+    const del = el('button');
+    del.type = 'button';
+    del.innerHTML = ICON_DEL;
+    del.setAttribute('aria-label', 'Delete ' + c.name);
+    del.onclick = () => removeItem('/api/admin/podcast-categories/' + c._id, c.name, () => { resetPCatForm(); loadPodcasts(); });
+    chip.append(edit, del);
+    box.appendChild(chip);
+  });
+}
+
+function renderPodcasts() {
+  const f = $('pFilter').value;
+  const q = searchOf('pSearch');
+  const items = allPodcasts.filter((p) => {
+    if (f !== 'all' && p.podcastCategoryId !== f) return false;
+    const ta = (p.translations && p.translations.ta) || {};
+    return hit(q, [p.name, ta.name, p.description, ta.description]);
+  });
+  gridOf($('pCards'), items, (p) => {
+    const ta = (p.translations && p.translations.ta) || {};
+    return {
+      img: p.imagePath,
+      tag: pCatName(p.podcastCategoryId) || 'No category',
+      title: p.name,
+      sub: ta.name,
+      text: p.youtubeId ? p.description : 'Hidden from the site: edit and add a YouTube link.',
+      onEdit: () => openPodcastForm(p),
+      onDelete: () => removeItem('/api/admin/podcasts/' + p._id, p.name, loadPodcasts)
+    };
+  }, q ? NO_MATCH : undefined);
+}
+
+async function loadPodcasts() {
+  const [cats, eps] = await Promise.all([api('/api/admin/podcast-categories'), api('/api/admin/podcasts')]);
+  if (!cats || !eps) return;
+  if (!cats.ok || !eps.ok) { toast('Could not load the podcast list', 'error'); return; }
+  allPCats = cats.data;
+  allPodcasts = eps.data;
+  $('pCount').textContent = allPodcasts.length;
+  fillSelect($('pFilter'), ['all', 'All categories'], $('pFilter').value);
+  renderPCats();
+  renderPodcasts();
+}
+
+function openPodcastForm(p) {
+  if (!allPCats.length) { toast('Add a category first', 'error'); $('pCatName').focus(); return; }
+  const ta = (p && p.translations && p.translations.ta) || {};
+  $('pForm').reset();
+  editingPodcastId = p ? p._id : null;
+  $('pFormTitle').textContent = p ? 'Edit video' : 'New video';
+  fillSelect($('p_category'), ['', 'Select category'], p ? p.podcastCategoryId : $('pFilter').value);
+  if (p) {
+    $('p_url').value = p.youtubeUrl || '';
+    $('p_duration').value = p.duration || '';
+    $('p_name').value = p.name || '';
+    $('p_description').value = p.description || '';
+    $('p_ta_name').value = ta.name || '';
+    $('p_ta_description').value = ta.description || '';
+  }
+  showOnly('pFormView');
+}
+
+$('navPodcasts').onclick = () => { $('pSearch').value = ''; resetPCatForm(); showOnly('podcastView'); loadPodcasts(); };
+$('pFilter').onchange = renderPodcasts;
+$('pSearch').oninput = renderPodcasts;
+$('pCreateBtn').onclick = () => openPodcastForm(null);
+$('pCatCancel').onclick = resetPCatForm;
+
+$('pCatForm').onsubmit = (e) => {
+  e.preventDefault();
+  runSave($('pCatSave'), async () => {
+    const editing = !!editingPCatId;
+    const r = await api(
+      '/api/admin/podcast-categories' + (editing ? '/' + editingPCatId : ''),
+      editing ? 'PUT' : 'POST',
+      { name: $('pCatName').value, translations: { ta: { name: $('pCatTaName').value } } });
+    if (!r) return;
+    if (!r.ok) { toast('Save failed: ' + (r.data.error || r.status), 'error'); return; }
+    toast(editing ? 'Updated successfully' : 'Added successfully');
+    await loadPodcasts();
+    // runSave restores the old button label afterwards, so reset on the next tick
+    setTimeout(resetPCatForm);
+  });
+};
+
+$('pForm').onsubmit = (e) => {
+  e.preventDefault();
+  runSave($('pSave'), async () => {
+    const editing = !!editingPodcastId;
+    const r = await api(
+      '/api/admin/podcasts' + (editing ? '/' + editingPodcastId : ''),
+      editing ? 'PUT' : 'POST',
+      {
+        podcastCategoryId: $('p_category').value,
+        youtubeUrl: $('p_url').value,
+        duration: $('p_duration').value,
+        name: $('p_name').value,
+        description: $('p_description').value,
+        translations: { ta: { name: $('p_ta_name').value, description: $('p_ta_description').value } }
+      });
+    finish(r, editing, loadPodcasts, 'podcastView');
+  });
+};
+
+/* ==================== BOOKS ==================== */
+let editingBookId = null;
+let allBooks = [];
+
+function renderBooks() {
+  const q = searchOf('bSearch');
+  const items = allBooks.filter((b) => {
+    const ta = (b.translations && b.translations.ta) || {};
+    return hit(q, [b.name, ta.name, b.author, ta.author, b.tagline, ta.tagline, b.description, ta.description]);
+  });
+  gridOf($('bCards'), items, (b) => {
+    const ta = (b.translations && b.translations.ta) || {};
+    return {
+      img: (b.images || [])[0],
+      tag: imgCountTag(b),
+      title: b.name,
+      sub: [b.author, ta.name].filter(Boolean).join(' · '),
+      text: b.tagline || b.description,
+      onEdit: () => {
+        editingBookId = b._id;
+        $('bFormTitle').textContent = 'Edit book';
+        bImg.set(b.images || []);
+        $('b_name').value = b.name || '';
+        $('b_author').value = b.author || '';
+        $('b_tagline').value = b.tagline || '';
+        $('b_description').value = b.description || '';
+        $('b_ta_name').value = ta.name || '';
+        $('b_ta_author').value = ta.author || '';
+        $('b_ta_tagline').value = ta.tagline || '';
+        $('b_ta_description').value = ta.description || '';
+        showOnly('bFormView');
+      },
+      onDelete: () => removeItem('/api/admin/books/' + b._id, b.name, loadBooks)
+    };
+  }, q ? NO_MATCH : undefined);
+}
+async function loadBooks() {
+  const r = await api('/api/admin/books');
+  if (!r || !r.ok) return;
+  allBooks = r.data;
+  $('bCount').textContent = allBooks.length;
+  renderBooks();
+}
+$('navBooks').onclick = () => { $('bSearch').value = ''; showOnly('booksView'); loadBooks(); };
+$('bSearch').oninput = renderBooks;
+$('bCreateBtn').onclick = () => {
+  $('bForm').reset();
+  bImg.clear();
+  editingBookId = null;
+  $('bFormTitle').textContent = 'New book';
+  showOnly('bFormView');
+};
+$('bForm').onsubmit = (e) => {
+  e.preventDefault();
+  if (!bImg.count()) { toast('Please add at least one image', 'error'); return; }
+  runSave($('bSave'), async () => {
+    const images = await bImg.resolve();             // saved in the order shown
+    const editing = !!editingBookId;
+    const r = await api(
+      editing ? '/api/admin/books/' + editingBookId : '/api/admin/books',
+      editing ? 'PUT' : 'POST',
+      {
+        images: images,
+        name: $('b_name').value,
+        author: $('b_author').value,
+        tagline: $('b_tagline').value,
+        description: $('b_description').value,
+        translations: { ta: {
+          name: $('b_ta_name').value,
+          author: $('b_ta_author').value,
+          tagline: $('b_ta_tagline').value,
+          description: $('b_ta_description').value
+        } }
+      });
+    finish(r, editing, loadBooks, 'booksView');
+  });
+};
+
+/* ==================== ENQUIRIES ==================== */
+let allEnquiries = [];
+const ENQ_KIND = { book: 'Book', general: 'General', gallery: 'Gallery' };
+
+function renderEnquiries() {
+  const filter = $('eFilter').value;
+  const q = searchOf('eSearch');
+  const items = allEnquiries.filter((e) => {
+    if (filter !== 'all' && e.type !== filter) return false;
+    return hit(q, [e.firstName, e.lastName, e.phone, e.email, e.message, e.bookName, e.imageName, ENQ_KIND[e.type]]);
+  });
+  const box = $('eCards');
+  box.innerHTML = '';
+  if (!items.length) { box.appendChild(el('p', 'empty', q ? NO_MATCH : 'No enquiries yet.')); return; }
+
+  items.forEach((e) => {
+    const c = el('article', 'gcard qcard' + (e.isRead ? '' : ' unread'));
+    c.innerHTML =
+      '<div class="gcard-body">' +
+      '<div class="tags"><span class="tag kind"></span><span class="tag new">New</span></div>' +
+      '<h3></h3><p class="sub contact"></p><p class="sub about"></p><p class="txt"></p><p class="when"></p></div>' +
+      '<div class="gcard-actions"></div>';
+    c.querySelector('.kind').textContent = ENQ_KIND[e.type] || 'General';
+    if (e.isRead) c.querySelector('.new').remove();
+    c.querySelector('h3').textContent = e.firstName + ' ' + e.lastName;
+    c.querySelector('.contact').textContent = [e.phone, e.email].filter(Boolean).join(' · ');
+    const about = e.type === 'book' ? e.bookName : (e.type === 'gallery' ? e.imageName : '');
+    if (about) c.querySelector('.about').textContent = about; else c.querySelector('.about').remove();
+    c.querySelector('.txt').textContent = e.message || '';
+    c.querySelector('.when').textContent = e.createdAt ? new Date(e.createdAt).toLocaleString('en-IN') : '';
+
+    const actions = c.querySelector('.gcard-actions');
+    if (!e.isRead) {
+      const ok = el('button', 'btn sm secondary');
+      ok.type = 'button';
+      ok.innerHTML = ICON_CHECK + 'Mark as read';
+      ok.onclick = async () => {
+        const r = await api('/api/admin/enquiries/' + e._id, 'PUT', { isRead: true });
+        if (r && r.ok) { toast('Marked as read'); loadEnquiries(); }
+        else if (r) toast('Could not update: ' + (r.data.error || r.status), 'error');
+      };
+      actions.appendChild(ok);
+    }
+    const del = el('button', 'btn sm danger');
+    del.type = 'button';
+    del.innerHTML = ICON_DEL + 'Delete';
+    del.onclick = () => removeItem('/api/admin/enquiries/' + e._id, 'enquiry from ' + e.firstName, loadEnquiries);
+    actions.appendChild(del);
+    box.appendChild(c);
+  });
+}
+async function loadEnquiries() {
+  const r = await api('/api/admin/enquiries');
+  if (!r || !r.ok) return;
+  allEnquiries = r.data;
+  $('eCount').textContent = allEnquiries.filter((e) => !e.isRead).length;
+  renderEnquiries();
+}
+$('navEnquiries').onclick = () => { $('eSearch').value = ''; showOnly('enquiriesView'); loadEnquiries(); };
+$('eFilter').onchange = renderEnquiries;
+$('eSearch').oninput = renderEnquiries;
+
+/* ==================== GALLERY ====================
+   The gallery now saves as JSON like every other section:
+   files are uploaded first (picker.resolve), then the item is saved
+   with the ordered `images` list. */
+const GALLERY_CATS = [
+  ['film_bw', 'Film black and white'], ['film_color', 'Film colour'], ['digital', 'Digital'],
+  ['published', 'Published'], ['film_workshop', 'Film workshop'], ['award_ceremony', 'Award ceremony'],
+  ['events', 'Events'], ['travel', 'Travel'], ['personal', 'Person']
+];
+const G_LABEL = {};
+GALLERY_CATS.forEach((c) => { G_LABEL[c[0]] = c[1]; });
+const G_NAME = ['film_bw', 'film_color', 'digital', 'published', 'film_workshop', 'award_ceremony', 'events', 'travel'];
+const G_DESC = ['published', 'film_workshop', 'award_ceremony', 'events', 'travel'];
+let editingGalleryId = null;
+let allGallery = [];
+
+const gOptions = GALLERY_CATS.map((c) => '<option value="' + c[0] + '">' + c[1] + '</option>').join('');
+$('gCategory').innerHTML = gOptions;
+$('gFilter').innerHTML = '<option value="all">All categories</option>' + gOptions;
+
+function syncGalleryForm() {
+  const c = $('gCategory').value;
+  $('gNameBox').classList.toggle('hidden', G_NAME.indexOf(c) === -1);
+  $('gDescBox').classList.toggle('hidden', G_DESC.indexOf(c) === -1);
+}
+function renderGallery() {
+  const f = $('gFilter').value;
+  const q = searchOf('gSearch');
+  const items = allGallery.filter((g) => {
+    if (f !== 'all' && g.category !== f) return false;
+    const ta = (g.translations && g.translations.ta) || {};
+    return hit(q, [g.name, ta.name, g.description, ta.description, G_LABEL[g.category]]);
+  });
+  gridOf($('gCards'), items, (g) => {
+    const ta = (g.translations && g.translations.ta) || {};
+    const n = (g.images || []).length;
+    return {
+      img: '/gallery-image/' + g._id,                  // cover image (first one)
+      tag: (G_LABEL[g.category] || g.category) + (n > 1 ? ' · ' + n + ' images' : ''),
+      title: g.name || G_LABEL[g.category] || 'Photo',
+      sub: ta.name,
+      text: g.description,
+      onEdit: () => editGallery(g),
+      onDelete: () => removeItem('/api/admin/gallery/' + g._id, g.name || 'this photo', loadGallery)
+    };
+  }, q ? NO_MATCH : undefined);
+}
+async function loadGallery() {
+  const r = await api('/api/admin/gallery');
+  if (!r || !r.ok) return;
+  allGallery = r.data;
+  $('gCount').textContent = allGallery.length;
+  renderGallery();
+}
+function editGallery(g) {
+  const ta = (g.translations && g.translations.ta) || {};
+  editingGalleryId = g._id;
+  $('gForm').reset();
+  $('gFormTitle').textContent = 'Edit photo';
+  $('gCategory').value = g.category;
+  gImg.set(g.images || g.imagePath || '');
+  $('gName').value = g.name || '';
+  $('gTaName').value = ta.name || '';
+  $('gDesc').value = g.description || '';
+  $('gTaDesc').value = ta.description || '';
+  syncGalleryForm();
+  showOnly('gFormView');
+}
+$('navGallery').onclick = () => { $('gSearch').value = ''; showOnly('galleryView'); loadGallery(); };
+$('gFilter').onchange = renderGallery;
+$('gSearch').oninput = renderGallery;
+$('gCategory').onchange = syncGalleryForm;
+$('gCreateBtn').onclick = () => {
+  editingGalleryId = null;
+  $('gForm').reset();
+  gImg.clear();
+  $('gFormTitle').textContent = 'New photo';
+  if ($('gFilter').value !== 'all') $('gCategory').value = $('gFilter').value;
+  syncGalleryForm();
+  showOnly('gFormView');
+};
+$('gForm').onsubmit = (e) => {
+  e.preventDefault();
+  if (!gImg.count()) { toast('Please add at least one image (upload or URL)', 'error'); return; }
+  runSave($('gSave'), async () => {
+    const images = await gImg.resolve();
+    const editing = !!editingGalleryId;
+    const r = await api(
+      editing ? '/api/admin/gallery/' + editingGalleryId : '/api/admin/gallery',
+      editing ? 'PUT' : 'POST',
+      {
+        category: $('gCategory').value,
+        images: images,
+        name: $('gName').value,
+        description: $('gDesc').value,
+        translations: { ta: { name: $('gTaName').value, description: $('gTaDesc').value } }
+      });
+    finish(r, editing, loadGallery, 'galleryView');
+  });
+};
+syncGalleryForm();
+
+/* ==================== COMMON ==================== */
+$('logoutBtn').onclick = async () => { await fetch('/api/logout', { method: 'POST' }); goLogin(); };
+
+fetch('/api/me')
+  .then((r) => (r.ok ? r.json() : null))
+  .then((u) => {
+    if (!u) return;
+    $('who').textContent = u.email || u.role || '';
+    const raw = u.name || (u.email || '').split('@')[0] || 'admin';
+    $('helloName').textContent = raw.charAt(0).toUpperCase() + raw.slice(1);
+  });
+$('helloDate').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+loadHome();
+api('/api/admin/podcasts').then((r) => { if (r && r.ok) $('pCount').textContent = r.data.length; });
+</script>
+</body>
+</html>

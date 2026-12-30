@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  HOME PAGE (index.html) - MAP OF THIS FILE
+
+  HEAD     1. Intro check (play the intro or skip it)
+           2. Stylesheets and fonts
+           3. Page CSS: A categories, B testimonials, C enquiry popup,
+              D intro, E review popup, F responsive
+
+  BODY     01 Intro loader      07 Work categories    13 Review popup
+           02 Navbar            08 Achievements       14 Footer
+           03 Hero              09 Testimonials
+           04 Featured works    10 News
+           05 Latest articles   11 Contact box
+           06 About + Journey   12 Enquiry popup
+
+  SCRIPTS  S1 Shared files          S5 Mobile menu + intro animation
+           S2 Hero role typing      S6 Latest articles
+           S3 Section effects       S7 Enquiry popup
+           S4 Review popup scroll   S8 Category tabs
+
+  Text in data-en / data-ta, or filled through data-key, changes with the
+  English / Tamil switch. Those words live in translations.js.
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jeeva Ponnuchamy — Author, Storyteller & Screenwriter</title>
+  <meta name="description" content="Official website of Jeeva Ponnuchamy — Author, Storyteller, Screenwriter, and Film Editor.">
+  <!-- 1. INTRO CHECK: runs first, so a skipped intro never flashes on screen.
+       The intro plays on a first visit or reload, not when moving between
+       pages of this site. Add ?intro=1 to the address to force it. -->
+<script>
+(function () {
+  var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  var type = nav ? nav.type : "navigate";
+  var play = true;
+  if (type === "back_forward") play = false;                 // history navigation
+  else if (type !== "reload" && document.referrer) {         // reload always replays
+    try { if (new URL(document.referrer).origin === location.origin) play = false; } catch (e) {}
+  }
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) play = false;
+  if (/[?&]intro=1\b/.test(location.search)) play = true;   // force for testing
+  window.__playIntro = play;
+    if (play) { try { localStorage.setItem("site-lang", "en"); } catch (e) {} }
+  if (!play) document.documentElement.classList.add("skip-intro");
+})();
+</script>
+  <!-- 2. STYLESHEETS AND FONTS (site-wide styles are in main.css) -->
+  <link rel="stylesheet" href="/static/css/main.css">
+  <link rel="stylesheet" href="/static/css/global-animation.css">
+  <link rel="stylesheet" href="/static/css/placeholder.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Noto+Serif+Tamil:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- 3. PAGE CSS -->
+  <style>
+    /* ============================================================
+       A. CATEGORY TABS AND CARDS
+       ============================================================ */
+    .category-tabs .cat-extra { display: none; }                 /* extra tabs start hidden */
+    .category-tabs.show-all .cat-extra { display: inline-flex; } /* shown after "View All" */
+    .category-card.cat-hidden { display: none !important; }      /* cards not selected */
+
+    /* ============================================================
+       B. TESTIMONIAL TABS
+       ============================================================ */
+    .testimonial-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin: 0 0 2rem; }
+    .testimonial-tabs button {
+      appearance: none; border: 1px solid var(--border); background: transparent; color: var(--text-muted);
+      padding: 0.65rem 1.2rem; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em;
+      text-transform: uppercase; cursor: pointer;
+      transition: color 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+    }
+    .testimonial-tabs button:hover { color: var(--text-main); border-color: var(--border-accent); }
+    .testimonial-tabs button.active { color: var(--bg-dark); background: var(--accent); border-color: var(--accent); }
+    .testimonial-empty { width: 100%; text-align: center; color: var(--text-muted); padding: 2rem 0; }
+
+
+    /* ============================================================
+       C. CONTACT ENQUIRY POPUP
+       ============================================================ */
+    /* open and close animations */
+    @keyframes cqFadeIn  { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes cqFadeOut { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes cqBoxIn   { from { opacity: 0; transform: translateY(28px) scale(0.95); } to { opacity: 1; transform: none; } }
+    @keyframes cqBoxOut  { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(16px) scale(0.97); } }
+
+    .cq-modal { position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center;
+      padding: 1rem; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px); }
+    .cq-modal.show { display: flex; }
+    .cq-modal.is-open { animation: cqFadeIn 0.25s ease both; }
+    .cq-modal.is-open .cq-box { animation: cqBoxIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .cq-modal.is-closing { animation: cqFadeOut 0.2s ease both; }
+    .cq-modal.is-closing .cq-box { animation: cqBoxOut 0.2s ease both; }
+
+    /* the popup card: wide, and no visible scrollbar. On very short screens
+       it can still be scrolled by touch or mouse wheel. */
+    .cq-box { position: relative; width: 100%; max-width: 760px; max-height: calc(100vh - 2rem);
+      max-height: calc(100dvh - 2rem); overflow-y: auto; scrollbar-width: none; border-radius: 16px;
+      background: var(--bg-secondary, #15151b); color: var(--text-main, #f4f4f4);
+      border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6); }
+    .cq-box::-webkit-scrollbar { display: none; }
+    .cq-close { position: absolute; top: 0.85rem; right: 0.85rem; width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%;
+      cursor: pointer; color: #fff; background: rgba(255, 255, 255, 0.1); transition: background 0.2s ease, transform 0.2s ease; }
+    .cq-close:hover { background: rgba(255, 255, 255, 0.2); transform: rotate(90deg); }
+    .cq-head { padding: 1.35rem 2rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    .cq-head h3 { margin: 0 2.5rem 0.35rem 0; font-size: 1.4rem; font-weight: 500; }
+    .cq-head p { margin: 0; opacity: 0.7; font-size: 0.95rem; }
+    .cq-form { padding: 0.25rem 2rem 1.5rem; }
+    .cq-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .cq-form label { display: block; margin: 0.8rem 0 0.3rem; font-size: 0.82rem; opacity: 0.85; }
+    .cq-form input, .cq-form textarea { width: 100%; box-sizing: border-box; padding: 0.7rem 0.9rem; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; }
+    .cq-form input:focus, .cq-form textarea:focus { outline: none; border-color: var(--accent-light, #a78bfa); }
+    .cq-form textarea { height: 6.5rem; resize: none; }
+    .cq-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }   /* honeypot */
+    .cq-send { width: 100%; margin-top: 1.1rem; cursor: pointer; }
+    .cq-send:disabled { opacity: 0.6; cursor: wait; }
+    .cq-msg { margin-top: 0.9rem; font-size: 0.92rem; line-height: 1.5; }
+    .cq-msg.ok { color: #5be39a; }
+    .cq-msg.err { color: #ff6b6b; }
+    /* short screens (small laptops, phones held sideways): tighten spacing */
+    @media (max-height: 640px) {
+      .cq-head { padding-block: 0.9rem 0.7rem; }
+      .cq-form { padding-bottom: 1rem; }
+      .cq-form label { margin-top: 0.55rem; }
+      .cq-form input, .cq-form textarea { padding-block: 0.5rem; }
+      .cq-form textarea { height: 4.25rem; }
+      .cq-send { margin-top: 0.8rem; }
+    }
+    /* phones: one field per row */
+    @media (max-width: 480px) {
+      .cq-row { grid-template-columns: 1fr; gap: 0; }
+      .cq-head, .cq-form { padding-inline: 1.1rem; }
+      .cq-form input, .cq-form textarea { font-size: 16px; }   /* stops iPhone zooming in */
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cq-modal.is-open, .cq-modal.is-closing, .cq-modal.is-open .cq-box, .cq-modal.is-closing .cq-box { animation: none; }
+    }
+
+    /* ============================================================
+       D. INTRO LOADER
+       ============================================================ */
+    html.skip-intro #preloader { display: none !important; }
+
+#preloader { overflow: hidden; }
+
+/* intro picture card: centred, up to 820px wide, same shape as the images */
+#preloader .pl-modal {
+  position: absolute; left: 50%; top: 50%; z-index: 2;
+  width: min(88vw, 820px); aspect-ratio: 1970 / 1390;
+  border-radius: 20px; overflow: hidden;
+  background: #17171d;
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 30px 90px rgba(0,0,0,.65);
+  opacity: 0; transform: translate(-50%, -47%) scale(.94);
+  transition: opacity var(--pl-modal-out, 600ms) ease,
+              transform var(--pl-modal-out, 600ms) cubic-bezier(.16,1,.3,1);
+  pointer-events: none;
+}
+#preloader .pl-modal.show {
+  opacity: 1; transform: translate(-50%, -50%) scale(1);
+  transition-duration: var(--pl-modal-in, 600ms);
+}
+#preloader .pl-modal img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; opacity: 0;
+  transition: opacity var(--pl-xfade, 900ms) ease;
+}
+#preloader .pl-modal img.on { opacity: 1; }
+
+/* spin of the joined J + P */
+#preloader .pl-spin { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+#preloader .pl-spin.spin { animation: plSpin var(--pl-spin, 1000ms) cubic-bezier(.65,0,.35,1); }
+@keyframes plSpin { to { transform: rotate(360deg); } }
+
+/* typing cursor for the role line in the hero */
+.tw-cursor { display: inline-block; position: relative; width: 0; }
+.tw-cursor::after { content: ""; position: absolute; left: 2px; top: .12em; height: 1em; width: 2px;
+  background: currentColor; animation: twBlink 1s steps(1) infinite; }
+#preloader .pl-curtain { z-index: 1; }                 /* keep the curtain below slides + letters */
+
+@keyframes twBlink { 50% { opacity: 0; } }
+
+    /* ============================================================
+       E. TESTIMONIAL REVIEW POPUP (photo, name, profession, review)
+       ============================================================ */
+    #testimonialModal .testimonial-modal-content {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) !important; z-index: 2;
+      display: flex; flex-direction: column; box-sizing: border-box; margin: 0; padding: 0; overflow: hidden;
+      width: min(960px, calc(100vw - 2rem)); max-height: 90vh; max-height: 90dvh;
+      text-align: left; border-radius: 18px; background: var(--bg-secondary, #15151b);
+      border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 30px 90px rgba(0, 0, 0, .65);
+    }
+    #testimonialModal .tm-head { display: flex; align-items: center; gap: 1.1rem; flex: 0 0 auto;
+      padding: 1.5rem 4rem 1.25rem 1.75rem; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+    #testimonialModal .testimonial-modal-avatar { flex: 0 0 auto; width: 84px; height: 84px; margin: 0;
+      border-radius: 50%; object-fit: cover; border: 2px solid var(--accent, #a78bfa); }
+    #testimonialModal .tm-who { min-width: 0; }
+    #testimonialModal .tm-who h2 { margin: 0 0 .25rem; font-size: 1.35rem; line-height: 1.4; overflow-wrap: anywhere; }
+    #testimonialModal .testimonial-modal-role { margin: 0; font-size: .9rem; line-height: 1.5;
+      color: var(--accent, #a78bfa); }
+    #testimonialModal .tm-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+      padding: 1.25rem 1.75rem 1.75rem; }
+    #testimonialModal .tm-body p { margin: 0; max-width: none; text-align: left; white-space: pre-line;
+      font-size: 1rem; line-height: 1.85; color: var(--text-muted, #bdbdc4); overflow-wrap: break-word; }
+    #testimonialModal .testimonial-modal-close { position: absolute; top: 1rem; right: 1rem; z-index: 3;
+      width: 2.25rem; height: 2.25rem; margin: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+      font-size: 1.4rem; line-height: 1; color: #fff; background: rgba(255, 255, 255, .1); }
+    #testimonialModal .testimonial-modal-close:hover { background: rgba(255, 255, 255, .22); }
+    @media (max-width: 480px) {
+      #testimonialModal .tm-head { gap: .8rem; padding: 1.1rem 3.5rem 1rem 1.1rem; }
+      #testimonialModal .testimonial-modal-avatar { width: 60px; height: 60px; }
+      #testimonialModal .tm-who h2 { font-size: 1.1rem; }
+      #testimonialModal .tm-body { padding: 1rem 1.1rem 1.25rem; }
+    }
+    /* ============================================================
+       F. RESPONSIVE: tablets (1024px), phones (640px), small phones (360px)
+       ============================================================ */
+    body { overflow-x: clip; }
+    .hero-grid > *, .about-grid > *, .works-grid > *, .latest-articles-grid > *,
+    .category-grid > *, .stats-grid > *, .news-grid > * { min-width: 0; overflow-wrap: break-word; }
+
+    @media (max-width: 1024px) {
+      .hero-grid, .about-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 2.5rem !important; }
+      .hero-portrait-wrap, .about-portrait-wrap { width: 100%; max-width: 460px; margin-inline: auto; }
+      .latest-articles-grid, .news-grid, .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+
+    @media (max-width: 640px) {
+      #hero .hero-name { font-size: clamp(2rem, 11vw, 3rem) !important; line-height: 1.25 !important; }
+      .section-heading { font-size: clamp(1.6rem, 8vw, 2.2rem) !important; line-height: 1.3 !important; }
+      .works-grid, .latest-articles-grid, .category-grid.category-grid, .news-grid {
+        grid-template-columns: minmax(0, 1fr) !important; }
+      .latest-articles-header, .news-header { flex-direction: column !important; align-items: flex-start !important; gap: 1rem; }
+      .hero-cta { flex-direction: column; align-items: stretch; }
+      .hero-cta .btn { justify-content: center; text-align: center; }
+      .category-tabs, .testimonial-tabs { flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+      .testimonial-tabs button { padding: 0.55rem 0.8rem; }
+      .testimonial-carousel-wrapper, .testimonial-carousel { max-width: 100%; min-width: 0; }
+    }
+
+    /* more phone and tablet rules */
+    section img, section iframe, section video { max-width: 100%; }
+    section h1, section h2, section h3, section h4, section p { overflow-wrap: break-word; }
+
+    @media (max-width: 640px) {
+      .cta-box { padding-inline: 1.25rem !important; }
+      .cta-box .btn, .latest-articles-header .btn, .news-header .btn, .about-content .btn {
+        width: 100%; box-sizing: border-box; justify-content: center; text-align: center; white-space: normal; }
+      .testimonial-nav { width: 36px; height: 36px; flex: 0 0 36px; }
+    }
+
+    @media (max-width: 360px) {
+      .stats-grid { grid-template-columns: minmax(0, 1fr) !important; }
+    }
+    #preloader .pl-lang { position: absolute; top: 1rem; right: 1rem; z-index: 10; display: flex;
+  gap: 4px; padding: 4px; border-radius: 999px; background: #17171d;
+  border: 1px solid rgba(255,255,255,.2); pointer-events: auto; }
+#preloader .pl-lang button { border: 0; border-radius: 999px; padding: .5rem 1rem;
+  background: transparent; color: #fff; cursor: pointer; }
+#preloader .pl-lang button.active { background: var(--accent, #a78bfa); color: #111; }
+#preloader.pl-open .pl-lang { pointer-events: none; }
+#preloader[data-lang="en"] .pl-modal img.en,
+#preloader[data-lang="ta"] .pl-modal img.ta { opacity: 1; }
+  </style>
+  <script>
+    document.documentElement.classList.add("js-typewrite-ready");
+    document.querySelectorAll(".jp-placeholder-wrap").forEach(wrapper => {
+      const image = wrapper.querySelector("img");
+      if (!image) return;
+      image.addEventListener("load", () => {
+        wrapper.classList.add("loaded");
+      });
+    });
+  </script>
+</head>
+<body class="preloading">
+
+  <!-- ============================================================
+       01. INTRO LOADER
+       J + P letters and three pictures. Timings are in script S5.
+       ============================================================ -->
+<div id="preloader" data-lang="en">
+   <div class="pl-lang">
+    <button type="button" data-lang="en" class="active">English</button>
+    <button type="button" data-lang="ta">தமிழ்</button>
+  </div>
+  <!-- image modals (centred cards, not full screen) -->
+    <div class="pl-modal" style="background:#f7f7f7">
+    <img class="en" src="/static/img/intro/1.png" alt="Lenin">
+    <img class="ta" src="/static/img/intro/1_E.png" alt="லெனின்">
+  </div>
+  <div class="pl-modal" style="background:#fff">
+    <img class="en" src="/static/img/intro/2.png" alt="Mao">
+    <img class="ta" src="/static/img/intro/2_E.png" alt="மாவோ">
+  </div>
+  <div class="pl-modal" style="background:#fff">
+    <img class="en" src="/static/img/intro/3.png" alt="Antonio Gramsci">
+    <img class="ta" src="/static/img/intro/3_E.png" alt="அன்டோனியோ கிராம்ஷி">
+  </div> 
+
+
+<!-- <div id="preloader">
+  <!-- image modals (centred cards, not full screen) -->
+  <!-- <div class="pl-modal" style="background:#f7f7f7">
+    <img class="en" src="/static/img/intro/1_E.png" alt="Lenin">
+    <img class="ta" src="/static/img/intro/1.png" alt="லெனின்">
+  </div>
+  <div class="pl-modal" style="background:#fff">
+    <img class="en" src="/static/img/intro/2_E.png" alt="Mao">
+    <img class="ta" src="/static/img/intro/2.png" alt="மாவோ">
+  </div>
+  <div class="pl-modal" style="background:#fff">
+    <img class="en" src="/static/img/intro/3_E.png" alt="Antonio Gramsci">
+    <img class="ta" src="/static/img/intro/3.png" alt="அன்டோனியோ கிராம்ஷி">
+  </div>  -->
+  <!-- original J/P letters, wrapped only so the 360° spin can rotate them -->
+  <div class="pl-spin">
+    <div class="preloader-letters">
+      <span class="pl-j"><img src="/static/img/J.png" alt="J"></span>
+      <span class="pl-p"><img src="/static/img/P.png" alt="P"></span>
+    </div>
+  </div>
+
+  <div class="pl-curtain"></div>
+</div>
+  <!-- soft background glow -->
+  <div class="bg-glow"></div>
+
+  <!-- ============================================================
+       02. NAVBAR (partials/navbar.html)
+       ============================================================ -->
+  {% include "partials/navbar.html" %}
+
+  <!-- ============================================================
+       03. HERO: name, roles, quote, buttons and photo slideshow
+       ============================================================ -->
+  <section class="hero-section" id="hero">
+    <div class="container hero-grid">
+
+      <!-- HERO CONTENT -->
+      <div class="hero-content">
+
+        <div class="hero-badge reveal-left reveal-delay-1">
+          <span class="dot"></span>
+          <span id="heroTag"></span>
+        </div>
+
+        <div class="hero-name-wrap" id="heroNameWrap">
+          <h1 class="hero-name font-serif text-gradient typing-words reveal-left reveal-delay-2" id="heroName" data-key="name"></h1>
+        </div>
+
+        <div class="hero-subtitle reveal-left reveal-delay-3">
+          <span id="typingSubtitle" style="color: var(--accent);" data-key="roles"></span>
+        </div>
+
+        <blockquote class="hero-quote reveal-left reveal-delay-4" data-key="quote"></blockquote>
+
+        <p class="hero-intro reveal-left reveal-delay-5" data-key="description"></p>
+
+        <div class="hero-cta reveal-left reveal-delay-6">
+          <a href="/works" class="btn btn-primary">
+            <span data-en="Explore My Works →" data-ta="படைப்புகளைக் காண →">Explore My Works →</span>
+          </a>
+
+             <a href="/#footer" class="btn btn-primary">
+              <span data-en="Get in Touch" data-ta="தொடர்பு கொள்ள">Get in Touch</span>
+            </a>
+
+        </div>
+
+      </div>
+
+      <!-- HERO IMAGE / CAROUSEL -->
+      <div class="hero-media reveal-up reveal-delay-media">
+        <div class="hero-portrait-wrap">
+
+          <div class="hero-carousel" id="heroCarousel">
+            <img class="active" src="/static/img/newPotrait.jpg" alt="Portrait 1">
+            <img src="/static/img/potrait1.jpg" alt="Portrait 2">
+            <img src="/static/img/potrait2.jpg" alt="Portrait 3">
+          </div>
+
+          <div class="hero-carousel-dots" id="heroDots">
+            <span class="dot active"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       04. FEATURED WORKS: two fixed article cards
+       ============================================================ -->
+  <section class="featured-section" id="featured">
+    <div class="container">
+
+      <!-- SECTION HEADER -->
+      <div class="featured-header reveal-left" data-typewrite-group>
+        <span class="section-tag" data-typewrite data-en="Selected Works" data-ta="தேர்ந்தெடுக்கப்பட்ட படைப்புகள்">Selected Works</span>
+        <h2 class="section-heading" data-typewrite data-en="Featured Works" data-ta="சிறப்பு படைப்புகள்">Featured Works</h2>
+        <p class="section-desc" data-typewrite
+           data-en="Handpicked books and literary works showcasing craft, emotion, and storytelling."
+           data-ta="கைவினை, உணர்வு மற்றும் கதைசொல்லலை வெளிப்படுத்தும் தேர்ந்தெடுக்கப்பட்ட புத்தகங்கள் & இலக்கிய படைப்புகள்.">
+          Handpicked books and literary works showcasing craft, emotion, and storytelling.
+        </p>
+      </div>
+
+      <!-- FEATURED WORKS — 2 COLUMNS -->
+      <div class="works-grid featured-works-grid">
+
+        <!-- FEATURED ARTICLE 1 -->
+        <article class="work-card reveal-left reveal-delay-1" data-typewrite-group>
+          <div class="work-cover"
+               style="display:flex;align-items:center;justify-content:center;background:linear-gradient(155deg, var(--bg-card) 0%, var(--bg-dark) 100%);">
+            <span style="font-size:2.8rem; opacity:0.85;">🎬</span>
+          </div>
+          <div class="work-body">
+            <div class="work-header" data-typewrite>
+              <span class="work-genre" data-en="Cinema Essay" data-ta="சினிமா கட்டுரை">Cinema Essay</span>
+              <span class="work-year">Issue 47</span>
+            </div>
+            <h3 class="work-title font-tamil" data-typewrite>நாடக அரங்கிலும் படத்தொகுப்பு கலை நிகழும்</h3>
+            <p class="work-desc font-tamil" data-typewrite>நாடகங்களிலும் சினிமாவில் படத்தொகுப்புக் கலைக்கான அடிப்படைக் கூறுகள் உள்ளன என்று சொல்லும் ஆராய்ச்சிக் கட்டுரை</p>
+            <div class="work-footer" data-typewrite>
+              <a class="work-link" href="/article?id=article-1">
+                <span data-en="View Article →" data-ta="கட்டுரையைக் காண →">View Article →</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- FEATURED ARTICLE 2 -->
+        <article class="work-card reveal-right reveal-delay-2" data-typewrite-group>
+          <div class="work-cover"
+               style="display:flex;align-items:center;justify-content:center;background:linear-gradient(155deg, var(--bg-card) 0%, var(--bg-dark) 100%);">
+            <span style="font-size:2.8rem; opacity:0.85;">🎬</span>
+          </div>
+          <div class="work-body">
+            <div class="work-header" data-typewrite>
+              <span class="work-genre" data-en="Cinema Essay" data-ta="சினிமா கட்டுரை">Cinema Essay</span>
+            </div>
+            <h3 class="work-title font-tamil" data-typewrite>படம் பார்ப்பதும் ஒரு கலையே</h3>
+            <p class="work-desc font-tamil" data-typewrite>ட்ரை ஆங்கிள் படம் குறித்த கட்டுரை</p>
+            <div class="work-footer" data-typewrite>
+              <a class="work-link" href="/article?id=article-3">
+                <span data-en="View Article →" data-ta="கட்டுரையைக் காண →">View Article →</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       05. LATEST ARTICLES: up to 4, loaded from /api/contents (script S6)
+       ============================================================ -->
+  <section class="featured-section" id="articles">
+    <div class="container">
+
+      <!-- SECTION HEADER -->
+      <div class="latest-articles-header reveal-left">
+        <div data-typewrite-group>
+          <span class="section-tag" data-typewrite data-en="Cinema Essays" data-ta="சினிமா கட்டுரைகள்">Cinema Essays</span>
+          <h2 class="section-heading" style="margin-bottom:0;" data-typewrite data-en="Latest Articles" data-ta="சமீபத்திய கட்டுரைகள்">Latest Articles</h2>
+        </div>
+        <div class="reveal-right reveal-delay-1" data-typewrite-group>
+          <a href="/works?tab=article" class="btn btn-secondary">
+            <span data-typewrite data-en="View All Articles →" data-ta="அனைத்து கட்டுரைகளையும் காண →">View All Articles →</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- DESCRIPTION -->
+      <p class="section-desc reveal-left reveal-delay-1" data-typewrite-group>
+        <span data-typewrite
+              data-en="Published film criticism and cinema essays exploring screenplay craft, editing, and world cinema."
+              data-ta="திரைக்கதை கைவினை, படத்தொகுப்பு மற்றும் உலக சினிமா குறித்து வெளியிடப்பட்ட திரைப்பட விமர்சனங்களும் கட்டுரைகளும்.">
+          Published film criticism and cinema essays exploring screenplay craft, editing, and world cinema.
+        </span>
+      </p>
+
+      <!-- 4 COLUMN GRID (filled by the script below) -->
+      <div class="articles-home-grid latest-articles-grid" id="latestArticlesGrid"></div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       06a. ABOUT: photo slideshow and short biography
+       ============================================================ -->
+  <section class="about-section" id="about" data-typewrite-group>
+    <div class="container about-grid">
+
+      <!-- ABOUT CAROUSEL -->
+      <div class="about-media reveal-up reveal-delay-media">
+        <div class="about-portrait-wrap">
+          <div class="about-carousel" id="aboutCarousel">
+            <img class="active" src="/static/img/potrait2.jpg" alt="Portrait 1">
+            <img src="/static/img/newPotrait.jpg" alt="Portrait 2">
+            <img src="/static/img/potrait1.jpg" alt="Portrait 3">
+          </div>
+          <div class="about-carousel-dots" id="aboutDots">
+            <span class="dot active"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABOUT CONTENT -->
+      <div class="about-content">
+        <span class="section-tag reveal-right reveal-delay-1" data-typewrite data-key="Abouttag"></span>
+        <h2 class="section-heading reveal-right reveal-delay-2" data-typewrite data-key="title"></h2>
+        <p class="reveal-right reveal-delay-3" data-typewrite data-key="paragraph1"></p>
+        <p class="reveal-right reveal-delay-4" data-typewrite data-key="paragraph2"></p>
+        <p class="reveal-right reveal-delay-5" data-typewrite data-key="paragraph3"></p>
+        <div style="margin-top: 2rem;" class="reveal-right reveal-delay-6">
+          <a href="/about" class="btn btn-primary">
+            <span data-en="Read Full Biography →" data-ta="முழு சுயசரிதையைக் காண →">Read Full Biography →</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       06b. WRITING JOURNEY: timeline by year
+       ============================================================ -->
+  <section class="journey-section" id="journey">
+    <div class="container">
+
+      <!-- JOURNEY HEADER -->
+      <div class="journey-header reveal-fade" data-typewrite-group data-i18n-section="journey.header">
+        <span class="section-tag reveal-left" data-typewrite data-key="tag"></span>
+        <h2 class="section-heading reveal-left" data-typewrite data-key="title"></h2>
+        <p class="section-desc reveal-left" data-typewrite data-key="desc"></p>
+      </div>
+
+      <!-- JOURNEY MILESTONES -->
+      <div class="timeline">
+        <div class="timeline-track">
+
+          <!-- 2009 -->
+          <div class="timeline-node reveal-left reveal-delay-1" data-typewrite-group data-i18n-section="journey.nodes.node1">
+            <div class="timeline-year" data-typewrite data-key="year"></div>
+            <h4 data-typewrite data-key="title"></h4>
+            <p data-typewrite data-key="desc"></p>
+          </div>
+
+          <!-- 2012 -->
+          <div class="timeline-node reveal-right reveal-delay-2" data-typewrite-group data-i18n-section="journey.nodes.node2">
+            <div class="timeline-year" data-typewrite data-key="year"></div>
+            <h4 data-typewrite data-key="title"></h4>
+            <p data-typewrite data-key="desc"></p>
+          </div>
+
+          <!-- 2016 -->
+          <div class="timeline-node reveal-left reveal-delay-3" data-typewrite-group data-i18n-section="journey.nodes.node3">
+            <div class="timeline-year" data-typewrite data-key="year"></div>
+            <h4 data-typewrite data-key="title"></h4>
+            <p data-typewrite data-key="desc"></p>
+          </div>
+
+          <!-- 2018 -->
+          <div class="timeline-node reveal-right reveal-delay-4" data-typewrite-group data-i18n-section="journey.nodes.node4">
+            <div class="timeline-year" data-typewrite data-key="year"></div>
+            <h4 data-typewrite data-key="title"></h4>
+            <p data-typewrite data-key="desc"></p>
+          </div>
+
+          <!-- 2020 -->
+          <div class="timeline-node reveal-left reveal-delay-5" data-typewrite-group data-i18n-section="journey.nodes.node5">
+            <div class="timeline-year" data-typewrite data-key="year"></div>
+            <h4 data-typewrite data-key="title"></h4>
+            <p data-typewrite data-key="desc"></p>
+          </div>
+
+          <!-- 2023 -->
+          <div class="timeline-node reveal-right reveal-delay-6" data-typewrite-group data-i18n-section="journey.nodes.node6">
+            <div class="timeline-year" data-typewrite data-key="year"></div>
+            <h4 data-typewrite data-key="title"></h4>
+            <p data-typewrite data-key="desc"></p>
+          </div>
+
+          <!-- TODAY -->
+          <div class="timeline-node reveal-left" data-typewrite-group data-i18n-section="journey.nodes.node7">
+            <div class="timeline-year" data-typewrite data-key="year"></div>
+            <h4 data-typewrite data-key="title"></h4>
+            <p data-typewrite data-key="desc"></p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       07. WORK CATEGORIES: a tab shows its card (script S8 + categories.js)
+       ============================================================ -->
+  <section class="categories-section" id="categories">
+  <div class="container">
+
+    <!-- HEADER -->
+    <div class="categories-header reveal-left" data-typewrite-group data-i18n-section="categories.header">
+      <span class="section-tag" data-typewrite data-key="tag"></span>
+      <h2 class="section-heading" data-typewrite data-key="title"></h2>
+      <p class="section-desc" data-typewrite data-key="desc"></p>
+
+      <!-- TABS (same order as works page) -->
+      <div class="category-tabs" id="categoryTabs">
+        <button class="tab-btn active" type="button" data-filter="editor"><span data-category-key="editor"></span></button>
+        <button class="tab-btn" type="button" data-filter="writer"><span data-category-key="writer"></span></button>
+        <button class="tab-btn" type="button" data-filter="guest_lecture"><span data-category-key="tutor"></span></button>
+        <button class="tab-btn" type="button" data-filter="scriptwriter"><span data-category-key="scriptwriter"></span></button>
+
+        <button class="tab-btn cat-extra" type="button" data-filter="books"><span data-category-key="books"></span></button>
+        <button class="tab-btn cat-extra" type="button" data-filter="judge"><span data-category-key="judge"></span></button>
+        <button class="tab-btn cat-extra" type="button" data-filter="shortfilms"><span data-category-key="shortFilms"></span></button>
+        <button class="tab-btn cat-extra" type="button" data-filter="poem"><span data-category-key="poem"></span></button>
+        <button class="tab-btn cat-extra" type="button" data-filter="article"><span data-category-key="article"></span></button>
+
+        <button class="tab-btn view-all-btn" type="button" data-filter="all"><span data-category-key="viewAll"></span></button>
+      </div>
+    </div>
+
+    <!-- CARDS -->
+    <div class="category-grid" id="categoryGrid">
+
+      <div class="category-card reveal-left" data-category="editor" data-typewrite-group data-i18n-section="categories.editor">
+        <div class="cat-icon">🎞</div>
+        <h3 data-typewrite data-key="title"></h3>
+        <p data-typewrite data-key="desc"></p>
+        <a class="cat-count" href="/works?tab=editor" data-typewrite data-key="view"></a>
+      </div>
+
+      <div class="category-card reveal-left" data-category="writer" data-typewrite-group data-i18n-section="categories.writer">
+        <div class="cat-icon">✒️</div>
+        <h3 data-typewrite data-key="title"></h3>
+        <p data-typewrite data-key="desc"></p>
+        <a class="cat-count" href="/works?tab=writer" data-typewrite data-key="view"></a>
+      </div>
+
+      <div class="category-card reveal-left" data-category="guest_lecture" data-typewrite-group data-i18n-section="categories.tutor">
+        <div class="cat-icon">🎙</div>
+        <h3 data-typewrite data-key="title"></h3>
+        <p data-typewrite data-key="desc"></p>
+        <a class="cat-count" href="/works?tab=guest_lecture" data-typewrite data-key="view"></a>
+      </div>
+
+      <div class="category-card reveal-left" data-category="scriptwriter" data-typewrite-group data-i18n-section="categories.scriptwriter">
+        <div class="cat-icon">📜</div>
+        <h3 data-typewrite data-key="title"></h3>
+        <p data-typewrite data-key="desc"></p>
+        <a class="cat-count" href="/works?tab=scriptwriter" data-typewrite data-key="view"></a>
+      </div>
+
+      <div class="category-card reveal-left" data-category="books" data-typewrite-group data-i18n-section="categories.books">
+        <div class="cat-icon">📚</div>
+        <h3 data-typewrite data-key="title"></h3>
+        <p data-typewrite data-key="desc"></p>
+        <a class="cat-count" href="/works?tab=books" data-typewrite data-key="view"></a>
+      </div>
+
+      <div class="category-card reveal-left" data-category="judge" data-typewrite-group data-i18n-section="categories.judge">
+        <div class="cat-icon">⚖</div>
+        <h3 data-typewrite data-key="title"></h3>
+        <p data-typewrite data-key="desc"></p>
+        <a class="cat-count" href="/works?tab=judge" data-typewrite data-key="view"></a>
+      </div>
+
+      <div class="category-card reveal-left" data-category="shortfilms" data-typewrite-group data-i18n-section="categories.shortFilms">
+        <div class="cat-icon">🎬</div>
+        <h3 data-typewrite data-key="title"></h3>
+        <p data-typewrite data-key="desc"></p>
+        <a class="cat-count" href="/works?tab=shortfilms" data-typewrite data-key="view"></a>
+      </div>
+
+      <div class="category-card reveal-left" data-category="poem" data-typewrite-group data-i18n-section="categories.poem">
+        <div class="cat-icon">✍️</div>
+        <h3 data-typewrite data-key="title"></h3>
+        <p data-typewrite data-key="desc"></p>
+        <a class="cat-count" href="/works?tab=poem" data-typewrite data-key="view"></a>
+      </div>
+
+      <div class="category-card reveal-left" data-category="article" data-typewrite-group data-i18n-section="categories.article">
+        <div class="cat-icon">📰</div>
+        <h3 data-typewrite data-key="title"></h3>
+        <p data-typewrite data-key="desc"></p>
+        <a class="cat-count" href="/works?tab=article" data-typewrite data-key="view"></a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+  <!-- ============================================================
+       08. ACHIEVEMENTS: numbers count up to data-target
+       ============================================================ -->
+  <section class="achievements-section" id="achievements">
+    <div class="container">
+
+      <!-- ACHIEVEMENTS HEADER -->
+      <div class="achievements-header reveal-left" data-typewrite-group data-i18n-section="achievements" style="text-align: center;">
+        <span class="section-tag" data-typewrite data-key="tag"></span>
+        <h2 class="section-heading" data-typewrite data-key="title"></h2>
+        <p class="section-desc" style="margin: 0 auto;" data-typewrite data-key="desc"></p>
+      </div>
+
+      <!-- ACHIEVEMENT STATS -->
+      <div class="stats-grid">
+
+        <div class="stat-card reveal-left reveal-delay-1" data-typewrite-group data-i18n-section="achievements">
+          <div class="stat-number" data-target="20" data-suffix="+">0</div>
+          <div class="stat-label" data-typewrite data-key="publishedWorks"></div>
+        </div>
+
+        <div class="stat-card reveal-left reveal-delay-2" data-typewrite-group data-i18n-section="achievements">
+          <div class="stat-number" data-target="15" data-suffix="+">0</div>
+          <div class="stat-label" data-typewrite data-key="yearsWriting"></div>
+        </div>
+
+        <div class="stat-card reveal-left reveal-delay-3" data-typewrite-group data-i18n-section="achievements">
+          <div class="stat-number" data-target="10" data-suffix="+">0</div>
+          <div class="stat-label" data-typewrite data-key="awardsHonors"></div>
+        </div>
+
+        <div class="stat-card reveal-left reveal-delay-4" data-typewrite-group data-i18n-section="achievements">
+          <div class="stat-number" data-target="5000" data-suffix="+">0</div>
+          <div class="stat-label" data-typewrite data-key="readersStudents"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       09. TESTIMONIALS: tabs and slider, filled by testimonials.js
+       ============================================================ -->
+  <section class="testimonials-section" id="testimonials">
+    <div class="container">
+
+      <!-- HEADER -->
+      <div class="testimonials-header reveal-left" data-typewrite-group data-i18n-section="testimonials">
+        <span class="section-tag" data-typewrite data-key="tag"></span>
+        <h2 class="section-heading" data-typewrite data-key="title"></h2>
+        <p class="section-desc" data-typewrite data-key="desc"></p>
+      </div>
+
+      <!-- CATEGORY TABS (filled by the script) -->
+      <div class="testimonial-tabs" id="testimonialTabs"></div>
+
+      <!-- CAROUSEL WRAPPER -->
+      <div class="testimonial-carousel-wrapper">
+
+        <button type="button" class="testimonial-nav testimonial-prev" id="testimonialPrev" aria-label="Previous testimonial">‹</button>
+
+        <div class="testimonial-carousel" id="testimonialList">
+        </div>
+
+        <button type="button" class="testimonial-nav testimonial-next" id="testimonialNext" aria-label="Next testimonial">›</button>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       10. NEWS AND UPDATES
+       ============================================================ -->
+  <section class="news-section" id="news">
+    <div class="container">
+
+      <!-- NEWS HEADER -->
+      <div class="news-header">
+        <div class="reveal-left" data-typewrite-group data-i18n-section="news">
+          <span class="section-tag" data-typewrite data-key="tag"></span>
+          <h2 class="section-heading" data-typewrite data-key="title"></h2>
+        </div>
+        <a href="/#contact" class="btn btn-secondary reveal-right" data-typewrite-group data-i18n-section="news">
+          <span data-typewrite data-key="viewAll"></span>
+        </a>
+      </div>
+
+      <!-- NEWS GRID -->
+      <div class="news-grid">
+
+        <!-- NEWS 1 -->
+        <article class="news-card reveal-left reveal-delay-1" data-typewrite-group data-i18n-section="news.article1">
+          <span class="news-tag" data-typewrite data-key="tag"></span>
+          <h3 data-typewrite data-key="title"></h3>
+          <p data-typewrite data-key="desc"></p>
+          <span class="news-date" data-typewrite data-key="date"></span>
+        </article>
+
+        <!-- NEWS 2 -->
+        <article class="news-card reveal-left reveal-delay-2" data-typewrite-group data-i18n-section="news.article2">
+          <span class="news-tag" data-typewrite data-key="tag"></span>
+          <h3 data-typewrite data-key="title"></h3>
+          <p data-typewrite data-key="desc"></p>
+          <span class="news-date" data-typewrite data-key="date"></span>
+        </article>
+
+        <!-- NEWS 3 -->
+        <article class="news-card reveal-left reveal-delay-3" data-typewrite-group data-i18n-section="news.article3">
+          <span class="news-tag" data-typewrite data-key="tag"></span>
+          <h3 data-typewrite data-key="title"></h3>
+          <p data-typewrite data-key="desc"></p>
+          <span class="news-date" data-typewrite data-key="date"></span>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       11. CONTACT BOX: any element with data-open-contact opens the popup
+       ============================================================ -->
+  <section class="cta-section" id="contact">
+  <div class="container">
+    <div class="cta-box" data-typewrite-group data-i18n-section="contact">
+      <span class="section-tag reveal-left" data-typewrite data-key="tag"></span>
+      <h2 class="font-serif reveal-left reveal-delay-1" data-typewrite data-key="title"></h2>
+      <p class="reveal-left reveal-delay-2" data-typewrite data-key="desc"></p>
+           <a class="btn btn-primary reveal-left reveal-delay-3" href="#contact" data-open-contact>
+        <span data-typewrite data-key="button"></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+  <!-- ============================================================
+       12. ENQUIRY POPUP: saved through /api/enquiries (script S7)
+       ============================================================ -->
+  <div class="cq-modal" id="cqModal" role="dialog" aria-modal="true" aria-labelledby="cqTitle">
+    <div class="cq-box">
+      <button type="button" class="cq-close" id="cqClose" aria-label="Close">✕</button>
+
+      <div class="cq-head">
+        <h3 id="cqTitle" data-k="title"></h3>
+        <p data-k="sub"></p>
+      </div>
+
+      <form class="cq-form" id="cqForm" novalidate>
+        <div class="cq-row">
+          <div>
+            <label for="cqFirst" data-k="first"></label>
+            <input id="cqFirst" maxlength="50" autocomplete="given-name" required>
+          </div>
+          <div>
+            <label for="cqLast" data-k="last"></label>
+            <input id="cqLast" maxlength="50" autocomplete="family-name" required>
+          </div>
+        </div>
+
+        <div class="cq-row">
+          <div>
+            <label for="cqPhone" data-k="phone"></label>
+            <input id="cqPhone" type="tel" maxlength="20" autocomplete="tel" required>
+          </div>
+          <div>
+            <label for="cqEmail" data-k="email"></label>
+            <input id="cqEmail" type="email" maxlength="150" autocomplete="email">
+          </div>
+        </div>
+
+        <label for="cqMessage" data-k="message"></label>
+        <textarea id="cqMessage" rows="4" maxlength="1000" required></textarea>
+
+        <!-- honeypot -->
+        <div class="cq-hp" aria-hidden="true">
+          <label for="cqWebsite">Website</label>
+          <input id="cqWebsite" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button type="submit" class="btn btn-primary cq-send" id="cqSend" data-k="send"></button>
+        <div class="cq-msg" id="cqMsg" role="status"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       13. REVIEW POPUP: opened by testimonials.js
+       ============================================================ -->
+  <div class="testimonial-modal" id="testimonialModal" aria-hidden="true">
+    <div class="testimonial-modal-overlay"></div>
+    <div class="testimonial-modal-content" role="dialog" aria-modal="true">
+      <button type="button" class="testimonial-modal-close" onclick="closeTestimonialModal()" aria-label="Close">×</button>
+      <div class="tm-head">
+        <img id="modalTestimonialImage" class="testimonial-modal-avatar" src="" alt="">
+        <div class="tm-who">
+          <h2 id="modalTestimonialName"></h2>
+          <div id="modalTestimonialRole" class="testimonial-modal-role"></div>
+        </div>
+      </div>
+      <div class="tm-body">
+        <p id="modalTestimonialDescription"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       14. FOOTER (partials/footer.html)
+       ============================================================ -->
+  {% include "partials/footer.html" %}
+
+<!-- ========== S1. SHARED FILES: English / Tamil words and the language switch ========== -->
+  <script src="/static/js/translations.js"></script>
+  <script src="/static/js/lang.js"></script>
+  <script src="/static/js/hero-typing.js"></script>
+<!-- ========== S2. HERO ROLE TYPING: types the roles line one letter at a time ========== -->
+  <script>
+(function () {
+  let timer = null;
+  // splits text into whole letters, so Tamil characters are not broken apart
+  const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+  const chars = s => seg ? [...seg.segment(s)].map(x => x.segment) : Array.from(s);
+
+  // called by script S5 once the page is visible
+  window.typeAuthorLine = function () {
+    const el = document.getElementById("typingSubtitle");
+    if (!el) return;
+    clearTimeout(timer);
+    const full = (el.textContent || "").trim();
+    if (!full) return;
+    const parts = chars(full);                 // grapheme-safe, important for Tamil
+    const typed = document.createElement("span");
+    const cur = document.createElement("span"); cur.className = "tw-cursor";
+    const rest = document.createElement("span"); rest.style.visibility = "hidden"; rest.textContent = full;
+    el.setAttribute("aria-label", full);
+    el.textContent = ""; el.append(typed, cur, rest);
+
+    // add one letter, wait a moment, repeat
+    let i = 0;
+    (function tick() {
+      if (i >= parts.length) {
+        timer = setTimeout(() => { el.textContent = full; }, 1200);   // drop cursor, restore original DOM
+        return;
+      }
+      typed.textContent += parts[i];
+      rest.textContent = parts.slice(i + 1).join("");
+      i++;
+      timer = setTimeout(tick, 40 + Math.random() * 35);
+    })();
+  };
+  document.addEventListener("languageChanged", () => clearTimeout(timer));
+})();
+</script>
+<!-- ========== S3. SECTION EFFECTS: scroll fade-in, typing, tabs, counters, testimonials ========== -->
+  <script src="/static/js/scroll-reveal.js"></script>
+  <script src="/static/js/section-typing.js"></script>
+  <script src="/static/js/categories.js"></script>
+  <script src="/static/js/achievements.js"></script>
+<script src="/static/js/testimonials.js?v=3"></script>
+<!-- ========== S4. REVIEW POPUP SCROLL ========== -->
+<script>
+  // each time a review is opened, start reading from the top
+  new MutationObserver(function () {
+    document.querySelector("#testimonialModal .tm-body").scrollTop = 0;
+  }).observe(document.getElementById("modalTestimonialDescription"), { childList: true });
+</script>
+<!-- ========== S5. MOBILE MENU AND INTRO ANIMATION ========== -->
+<script>
+(function () {
+  /* =====================================================================
+     INTRO SETTINGS: change timings here only (all values in milliseconds)
+     ===================================================================== */
+  const INTRO = {
+    // J + P letters. These two must match your CSS (pl-run / pl-split) durations.
+    letters: {
+      mergeTime: 1350,      // J and P enter from the sides and merge
+      splitTime: 850,       // J and P split apart
+    },
+    spinTime: 1000,         // 360° rotation of the merged J+P
+
+    modal: {
+      fadeIn: 600,          // image modal appears
+      fadeOut: 600,         // image modal disappears
+      crossfade: 900,       // English → Tamil image switch
+      startDelay: 150,      // pause before the very first J+P entrance
+      joinOffset: 0,        // ms AFTER the fade-out starts that J+P start joining
+                            // 0 = together with the fade; 200 = slightly later; negative not allowed
+    },
+
+    // How long each image stays on screen: [English, Tamil]
+    // Order: Lenin, Mao, Gramsci
+    hold: [
+      [3200, 3800],
+      [4200, 5200],
+      [3000, 3500],
+    ],
+
+    imageLoadTimeout: 4000, // max wait for the six images before starting
+  };
+  /* ===================================================================== */
+
+  const root = document.documentElement, body = document.body;
+  const pre = document.getElementById("preloader");
+  let done = false;
+
+  // open and close the menu on phones
+  function initMobileNav() {
+    const toggle = document.querySelector(".mobile-toggle");
+    const links = document.querySelector(".nav-links");
+    if (!toggle || !links) return;
+    toggle.addEventListener("click", () => {
+      const open = links.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", open);
+      toggle.textContent = open ? "✕" : "☰";
+    });
+    links.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+      links.classList.remove("open"); toggle.textContent = "☰";
+    }));
+  }
+
+  // show the page: runs once, after the intro or straight away if skipped
+  function finishIntro() {
+    if (done) return; done = true;
+    body.classList.remove("preloading");
+    root.classList.remove("has-preloader");
+    if (typeof window.startHeroSequence === "function") window.startHeroSequence();
+    else document.querySelectorAll("#hero .reveal-left, #hero .reveal-up")
+           .forEach(el => el.classList.add("is-visible"));
+    if (location.hash) setTimeout(() => {
+      try { const t = document.querySelector(location.hash);
+            if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+    }, 100);
+    initMobileNav();
+    setTimeout(() => window.typeAuthorLine && window.typeAuthorLine(), 350);
+  }
+
+  /* internal navigation / back-forward / reduced motion: no intro */
+  if (!window.__playIntro || !pre) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", finishIntro);
+    else finishIntro();
+    return;
+  }
+
+  root.classList.add("has-preloader");
+
+  /* push the config into CSS so timings live in one place */
+  pre.style.setProperty("--pl-modal-in",  INTRO.modal.fadeIn + "ms");
+  pre.style.setProperty("--pl-modal-out", INTRO.modal.fadeOut + "ms");
+  pre.style.setProperty("--pl-xfade",     INTRO.modal.crossfade + "ms");
+  pre.style.setProperty("--pl-spin",      INTRO.spinTime + "ms");
+
+  const spinBox = pre.querySelector(".pl-spin");
+  const modals = [...pre.querySelectorAll(".pl-modal")];
+  const wait = ms => new Promise(r => setTimeout(r, Math.max(0, ms)));
+  let introLang = "en";
+  const langBox = pre.querySelector(".pl-lang");
+
+  langBox.addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    introLang = pre.dataset.lang = btn.dataset.lang;
+    langBox.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+        window.setSiteLanguage(introLang);
+  });
+
+  // waits while a picture is on screen; restarts if the language is changed
+  async function hold(times) {
+    let lang, start;
+    do {
+      if (lang !== introLang) { lang = introLang; start = Date.now(); }
+      await wait(100);
+    } while (Date.now() - start < times[lang === "ta" ? 1 : 0]);
+  }
+  // --- intro animation steps ---
+  function join() {                       // J and P come in from the sides and merge
+    pre.classList.remove("pl-split", "pl-run");
+    void pre.offsetWidth;                 // restart the original entrance animation
+    pre.classList.add("pl-run");
+  }
+  async function spin() {
+    spinBox.classList.add("spin");
+    await wait(INTRO.spinTime);
+    spinBox.classList.remove("spin");
+  }
+
+  // one picture: letters split, English image, Tamil image, letters join
+   async function showPerson(m, times) {
+    pre.classList.add("pl-split");
+    m.classList.add("show");
+    await wait(INTRO.letters.splitTime);
+    await hold(times);
+    m.classList.remove("show");
+    await wait(INTRO.modal.joinOffset);
+    join();
+    await wait(INTRO.letters.mergeTime);
+    await spin();
+  }
+
+
+  //  async function showPerson(m, [holdEn, holdTa]) {
+  //   const en = m.querySelector(".en"), ta = m.querySelector(".ta");
+  //   en.classList.add("on");
+  //   pre.classList.add("pl-split");        // J/P split apart
+  //   m.classList.add("show");              // modal fades in with the split
+  //   await wait(INTRO.letters.splitTime + holdEn);
+
+  //   en.classList.remove("on"); ta.classList.add("on");   // English → Tamil
+  //   await wait(INTRO.modal.crossfade + holdTa);
+
+  //   m.classList.remove("show");           // modal starts fading out...
+  //   await wait(INTRO.modal.joinOffset);
+  //   join();                               // ...and J+P come together DURING the fade
+  //   await wait(INTRO.letters.mergeTime);
+  //   await spin();                         // 360° once merged
+  // }
+
+  // the whole intro, in order
+  async function run() {
+    await Promise.race([
+      Promise.all([...pre.querySelectorAll(".pl-modal img")]
+        .map(i => i.decode ? i.decode().catch(() => {}) : 0)),
+      wait(INTRO.imageLoadTimeout)
+    ]);
+    await wait(INTRO.modal.startDelay);
+    join(); await wait(INTRO.letters.mergeTime);          // step 1: enter + merge
+
+    for (let i = 0; i < modals.length; i++) await showPerson(modals[i], INTRO.hold[i]);
+
+    pre.classList.add("pl-split");
+    await wait(INTRO.letters.splitTime);                  // final split
+    pre.classList.add("pl-curtain-out", "pl-open");       // same finish as the original
+    finishIntro();
+  }
+
+  run().catch(err => {                    // never get stuck on the loader
+    console.error("Intro failed:", err);
+    pre.classList.add("pl-curtain-out", "pl-open");
+    finishIntro();
+  });
+})();
+</script>
+<!-- ========== S6. LATEST ARTICLES, then S7. ENQUIRY POPUP ========== -->
+<script>
+  /* ============================================================
+     HELPERS
+     ============================================================ */
+  // language chosen by the visitor
+  function getLang() {
+    return localStorage.getItem("site-lang") === "ta" ? "ta" : "en";
+  }
+
+  /* "March 2024" / "மார்ச் 2024" from an API date */
+  function formatDate(value, lang) {
+    if (!value) return "";
+    const d = new Date(value);
+    if (isNaN(d)) return "";
+    return d.toLocaleDateString(
+      lang === "ta" ? "ta-IN" : "en-IN",
+      { year: "numeric", month: "long" }
+    );
+  }
+
+
+  /* ============================================================
+     LATEST ARTICLES (always at most 4)
+     ============================================================ */
+  const LATEST_ARTICLES_LIMIT = 4;
+
+  async function loadLatestArticles(lang) {
+    const grid = document.getElementById("latestArticlesGrid");
+    if (!grid) return;
+
+    try {
+      // 1. get the articles and keep the newest few
+      const res = await fetch(`/api/contents?lang=${lang}`);
+      if (!res.ok) return;
+      const items = (await res.json()).slice(0, LATEST_ARTICLES_LIMIT);
+
+      const badge    = translations[lang].common.cinemaEssay;
+const linkText = translations[lang].common.viewArticle + " →";
+
+      grid.innerHTML = "";
+
+      // 2. build one card per article (textContent keeps the text safe)
+      items.forEach((a, i) => {
+        const card = document.createElement("article");
+        card.className =
+          `article-home-card ${i % 2 ? "reveal-right" : "reveal-left"} reveal-delay-${i + 1}`;
+        card.innerHTML = `
+          <div class="article-home-cover">
+            <span class="article-home-cover-icon">🎬</span>
+          </div>
+          <div class="article-home-body">
+            <div class="article-home-meta">
+              <span class="article-home-badge"></span>
+              <span class="article-home-date"></span>
+            </div>
+            <h3 class="article-home-title font-tamil"></h3>
+            <p class="article-home-desc font-tamil"></p>
+            <div class="article-home-footer">
+              <a class="work-link"></a>
+            </div>
+          </div>`;
+
+        const when = a.displayDate || formatDate(a.publishedAt || a.createdAt, lang);
+
+        card.querySelector(".article-home-badge").textContent = badge;
+        card.querySelector(".article-home-date").textContent = when;
+        card.querySelector(".article-home-title").textContent = a.title;
+        card.querySelector(".article-home-desc").textContent = a.excerpt || "";
+
+        const link = card.querySelector(".work-link");
+        link.href = `/article?id=${encodeURIComponent(a.slug)}`;
+        link.textContent = linkText;
+
+        grid.appendChild(card);
+      });
+
+      if (typeof window.observeRevealElements === "function") {
+        window.observeRevealElements();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadLatestArticles(getLang());
+  });
+
+  document.addEventListener("languageChanged", e => {
+    const lang = (e.detail && e.detail.language) === "ta" ? "ta" : "en";
+    loadLatestArticles(lang);
+  });
+
+
+  /* ============================================================
+     S7. CONTACT ENQUIRY MODAL  (saves as a "general" enquiry)
+     ============================================================ */
+  (function () {
+    const $ = id => document.getElementById(id);
+    const modal = $("cqModal");
+    const form = $("cqForm");
+    const msg = $("cqMsg");
+    const send = $("cqSend");
+    if (!modal || !form) return;
+
+    // popup labels in both languages
+    const T = {};
+["en", "ta"].forEach(l => {
+    const e = translations[l].enquiry, m = translations[l].contactModal;
+    T[l] = { title: m.title, sub: m.sub, send: m.send,
+             first: e.firstName, last: e.lastName, phone: e.phone, email: e.email,
+             message: e.message, sending: e.sending, required: e.required,
+             success: e.success, fail: e.fail };
+});
+
+    const t = () => T[getLang()];
+
+    // put the labels in the current language
+    function applyText() {
+      const text = t();
+      modal.querySelectorAll("[data-k]").forEach(el => { el.textContent = text[el.dataset.k]; });
+    }
+
+    function setMsg(kind, text) {
+      msg.className = "cq-msg " + kind;
+      msg.textContent = text;
+    }
+
+    let lastFocus = null;
+    let autoClose = null;
+
+    // open and close
+    function openModal() {
+      lastFocus = document.activeElement;
+      clearTimeout(autoClose);
+      applyText();
+      setMsg("", "");
+      modal.classList.remove("is-closing");
+      modal.classList.add("show");
+      void modal.offsetWidth;                 // restart the animation each time
+      modal.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+      setTimeout(() => $("cqFirst").focus(), 60);
+    }
+
+    function closeModal() {
+      clearTimeout(autoClose);
+      if (!modal.classList.contains("show") || modal.classList.contains("is-closing")) return;
+      modal.classList.remove("is-open");
+      modal.classList.add("is-closing");
+      setTimeout(() => {
+        modal.classList.remove("show", "is-closing");
+        document.body.style.overflow = "";
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }, 200);
+    }
+
+    /* any element with data-open-contact opens the modal */
+    document.addEventListener("click", e => {
+      if (e.target.closest("[data-open-contact]")) {
+        e.preventDefault();
+        openModal();
+      }
+    });
+
+    $("cqClose").addEventListener("click", closeModal);
+    modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && modal.classList.contains("show")) closeModal();
+    });
+    document.addEventListener("languageChanged", applyText);
+
+    // send the form: check required fields, post, show the result
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+
+      const payload = {
+        firstName: $("cqFirst").value.trim(),
+        lastName: $("cqLast").value.trim(),
+        phone: $("cqPhone").value.trim(),
+        email: $("cqEmail").value.trim(),
+        message: $("cqMessage").value.trim(),
+        website: $("cqWebsite").value
+      };
+
+      if (!payload.firstName || !payload.lastName || !payload.phone || !payload.message) {
+        setMsg("err", t().required);
+        return;
+      }
+
+      send.disabled = true;
+      send.textContent = t().sending;
+      setMsg("", "");
+
+      try {
+        const res = await fetch("/api/enquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          form.reset();
+          setMsg("ok", t().success);
+          autoClose = setTimeout(closeModal, 2600);
+        } else {
+          const err = await res.json().catch(() => ({}));
+          setMsg("err", res.status === 400 && err.error && getLang() === "en" ? err.error : t().fail);
+        }
+      } catch (err) {
+        console.error(err);
+        setMsg("err", t().fail);
+      } finally {
+        send.disabled = false;
+        send.textContent = t().send;
+      }
+    });
+
+    applyText();
+  })();
+</script>
+<!-- ========== S8. CATEGORY TABS ========== -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const tabs = document.getElementById("categoryTabs");
+  const cards = document.querySelectorAll("#categoryGrid .category-card");
+  if (!tabs) return;
+
+  // show the card for one tab, or every card for "all"
+  function show(filter) {
+    const all = filter === "all";
+
+    // View All reveals the extra tabs; they stay visible afterwards
+    if (all) tabs.classList.add("show-all");
+
+    cards.forEach(card => {
+      const match = all || card.dataset.category === filter;
+      card.classList.toggle("cat-hidden", !match);
+      if (match) {
+        // make sure reveal animation doesn't leave it invisible
+        card.classList.add("is-visible", "revealed");
+        card.style.opacity = "1";
+        card.style.transform = "none";
+      }
+    });
+
+    tabs.querySelectorAll(".tab-btn").forEach(btn =>
+      btn.classList.toggle("active", btn.dataset.filter === filter)
+    );
+  }
+
+  tabs.addEventListener("click", function (e) {
+    const btn = e.target.closest(".tab-btn");
+    if (!btn) return;
+    show(btn.dataset.filter);
+  });
+
+  show("editor"); // default: first tab, one card
+});
+</script>
+</body>
+</html>

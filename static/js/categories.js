@@ -1,5 +1,3 @@
-
-
 document.addEventListener("DOMContentLoaded", function () {
 
   /* ==========================================================
@@ -56,8 +54,9 @@ document.addEventListener("DOMContentLoaded", function () {
      ========================================================== */
 
   const initialCategories = [
-    "photography",
-    "videography",
+    "editor",
+    "writer",
+    "guest_lecture",
     "scriptwriter"
   ];
 
@@ -318,7 +317,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     /* --------------------------------------------------------
        If an additional category was selected,
-       return to Photography because that tab is hidden.
+       return to Editor because that tab is hidden.
        -------------------------------------------------------- */
 
     if (
@@ -328,23 +327,23 @@ document.addEventListener("DOMContentLoaded", function () {
       )
     ) {
 
-      const photographyTab =
+      const editorTab =
         categorySection.querySelector(
-          '.tab-btn[data-filter="photography"]'
+          '.tab-btn[data-filter="editor"]'
         );
 
 
-      if (photographyTab) {
+      if (editorTab) {
 
         setActiveTab(
-          photographyTab
+          editorTab
         );
 
       }
 
 
       filterCategories(
-        "photography"
+        "editor"
       );
 
     }
@@ -516,30 +515,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
   /* ----------------------------------------------------------
-     Photography active
+     Editor active
      ---------------------------------------------------------- */
 
-  const photographyTab =
+  const editorTab =
     categorySection.querySelector(
-      '.tab-btn[data-filter="photography"]'
+      '.tab-btn[data-filter="editor"]'
     );
 
 
-  if (photographyTab) {
+  if (editorTab) {
 
     setActiveTab(
-      photographyTab
+      editorTab
     );
 
   }
 
 
   /* ----------------------------------------------------------
-     Show Photography content ONLY
+     Show Editor content ONLY
      ---------------------------------------------------------- */
 
   filterCategories(
-    "photography"
+    "editor"
   );
 
 

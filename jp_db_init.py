@@ -1,4 +1,3 @@
-
 import os
 from datetime import datetime, timezone
 
@@ -25,6 +24,40 @@ client.admin.command("ping")
 db = client[DATABASE_NAME]
 
 print(f"Connected to MongoDB: {DATABASE_NAME}")
+
+# FINAL COLLECTIONS (6):
+#   works, gallery, testimonials, enquiries, users, podcast_categories
+# Books, articles and podcasts all live inside `works`
+# as categories.
+
+# Drop the old categories collection (replaced by works)
+if "categories" in db.list_collection_names():
+    db.drop_collection("categories")
+    print("Dropped old collection: categories")
+
+# Clean up old seeded sections and the old slug index in works
+if "works" in db.list_collection_names():
+    db["works"].delete_many({"category": {"$exists": False}})
+    try:
+        db["works"].drop_index("unique_work_slug")
+        print("Dropped old index: unique_work_slug")
+    except Exception:
+        pass
+
+# Rename contents -> articles so the migration below can find it
+_names = db.list_collection_names()
+if "contents" in _names and "articles" not in _names:
+    db["contents"].rename("articles")
+    print("Renamed collection: contents -> articles")
+
+# Remove the old media_assets collection (no longer used).
+# It is only dropped when it is empty, so no data is ever lost.
+if "media_assets" in db.list_collection_names():
+    if db["media_assets"].count_documents({}) == 0:
+        db.drop_collection("media_assets")
+        print("Dropped unused collection: media_assets")
+    else:
+        print("media_assets still has documents, so it was NOT dropped")
 
 
 def create_collection(name, validator):
@@ -53,116 +86,7 @@ def create_collection(name, validator):
         print(f"Updated validator: {name}")
 
 
-# 1. CONTENTS COLLECTION
-content_schema = {
-    "bsonType": "object",
-    "required": [
-        "type", "title", "slug", "status",
-        "createdAt", "updatedAt"
-    ],
-    "properties": {
-        "type": {
-            "enum": [
-                "article", "story", "poem",
-                "screenplay", "gallery",
-                "podcast", "video", "project"
-            ]
-        },
-        "title": {"bsonType": "string"},
-        "slug": {"bsonType": "string"},
-        "excerpt": {"bsonType": "string"},
-        "body": {
-            "bsonType": "object",
-            "properties": {
-                "format": {
-                    "enum": ["html", "plain_text"]
-                },
-                "html": {"bsonType": "string"},
-                "text": {"bsonType": "string"}
-            }
-        },
-        "coverImage": {
-            "bsonType": ["object", "null"],
-            "properties": {
-                "assetId": {"bsonType": "objectId"},
-                "alt": {"bsonType": "string"}
-            }
-        },
-        "media": {
-            "bsonType": "array",
-            "items": {
-                "bsonType": "object",
-                "properties": {
-                    "assetId": {"bsonType": "objectId"},
-                    "caption": {"bsonType": "string"},
-                    "alt": {"bsonType": "string"},
-                    "order": {"bsonType": ["int", "long"]}
-                }
-            }
-        },
-        "externalLinks": {
-            "bsonType": "array",
-            "items": {
-                "bsonType": "object",
-                "properties": {
-                    "provider": {"bsonType": "string"},
-                    "url": {"bsonType": "string"},
-                    "title": {"bsonType": "string"}
-                }
-            }
-        },
-        "categoryIds": {
-            "bsonType": "array",
-            "items": {"bsonType": "objectId"}
-        },
-        "tags": {
-            "bsonType": "array",
-            "items": {"bsonType": "string"}
-        },
-        "status": {
-            "enum": [
-                "draft", "published",
-                "scheduled", "archived"
-            ]
-        },
-        "featured": {"bsonType": "bool"},
-        "publishedAt": {
-            "bsonType": ["date", "null"]
-        },
-        "createdBy": {"bsonType": "objectId"},
-        "createdAt": {"bsonType": "date"},
-        "updatedAt": {"bsonType": "date"},
-        "seo": {"bsonType": "object"}
-    }
-}
-
-
-# 2. MEDIA ASSETS COLLECTION
-media_schema = {
-    "bsonType": "object",
-    "required": [
-        "kind", "storageKey", "mimeType",
-        "sizeBytes", "createdAt"
-    ],
-    "properties": {
-        "kind": {
-            "enum": ["image", "document", "video", "audio"]
-        },
-        "storageKey": {"bsonType": "string"},
-        "url": {"bsonType": "string"},
-        "mimeType": {"bsonType": "string"},
-        "sizeBytes": {"bsonType": ["int", "long"]},
-        "width": {"bsonType": "int"},
-        "height": {"bsonType": "int"},
-        "alt": {"bsonType": "string"},
-        "caption": {"bsonType": "string"},
-        "uploadedBy": {"bsonType": "objectId"},
-        "createdAt": {"bsonType": "date"}
-    }
-}
-
-
-# 3. ADMIN USERS COLLECTION
+# 1. ADMIN USERS COLLECTION
 user_schema = {
     "bsonType": "object",
     "required": [
@@ -179,180 +103,325 @@ user_schema = {
 }
 
 
-# 4. CATEGORIES COLLECTION
-category_schema = {
+# 2. WORKS COLLECTION
+# Each document is one item under a category.
+#
+#   books    -> author + images[] (multiple images), no price
+#   article  -> optional url + optional imagePath;
+#               articleType is "article" or "newspaper"
+#   podcast  -> name, description, youtubeUrl, youtubeId, duration,
+#               podcastCategoryId; imagePath is the YouTube thumbnail
+#   others   -> name, description, imagePath, optional url
+WORK_CATEGORIES = [
+    "editor", "writer", "scriptwriter",
+    "guest_lecture", "judge", "shortfilms",
+    "poem", "books", "article", "podcast"
+]
+_other_categories = [
+    c for c in WORK_CATEGORIES
+    if c not in ("books", "article")
+]
+
+works_schema = {
     "bsonType": "object",
-    "required": ["name", "slug"],
+    "required": [
+        "category", "name", "description", "createdAt"
+    ],
     "properties": {
+        "category": {"enum": WORK_CATEGORIES},
         "name": {"bsonType": "string"},
-        "slug": {"bsonType": "string"},
         "description": {"bsonType": "string"},
-        "contentTypes": {
+        "tagline": {"bsonType": "string"},
+        "author": {"bsonType": "string"},
+        "imagePath": {"bsonType": ["string", "null"]},
+        "images": {
             "bsonType": "array",
+            "minItems": 1,
             "items": {"bsonType": "string"}
         },
-        "sortOrder": {"bsonType": "int"}
+        "url": {"bsonType": ["string", "null"]},
+        "articleType": {"enum": ["article", "newspaper"]},
+        "translations": {
+            "bsonType": "object",
+            "properties": {
+                "ta": {
+                    "bsonType": "object",
+                    "properties": {
+                        "name": {"bsonType": "string"},
+                        "description": {"bsonType": "string"},
+                        "tagline": {"bsonType": "string"},
+                        "author": {"bsonType": "string"}
+                    }
+                }
+            }
+        },
+        "youtubeUrl": {"bsonType": "string"},
+        "youtubeId": {"bsonType": "string"},
+        "duration": {"bsonType": "string"},
+        "podcastCategoryId": {"bsonType": "objectId"},
+        "createdBy": {"bsonType": "objectId"},
+        "createdAt": {"bsonType": "date"},
+        "updatedAt": {"bsonType": "date"}
+    },
+    # Per-category required fields
+    "anyOf": [
+        {
+            "properties": {"category": {"enum": ["books"]}},
+            "required": ["author", "images"]
+        },
+        {
+            "properties": {"category": {"enum": ["article"]}}
+        },
+        {
+            "properties": {"category": {"enum": _other_categories}},
+            "required": ["imagePath"]
+        }
+    ]
+}
+
+
+# 3. TESTIMONIALS COLLECTION
+testimonial_schema = {
+    "bsonType": "object",
+    "required": [
+        "username", "imagePath", "review", "createdAt"
+    ],
+    "properties": {
+        "username": {"bsonType": "string"},
+        "imagePath": {"bsonType": "string"},
+        "tagline": {"bsonType": "string"},
+        "review": {"bsonType": "string"},
+        "translations": {
+            "bsonType": "object",
+            "properties": {
+                "en": {
+                    "bsonType": "object",
+                    "properties": {
+                        "username": {"bsonType": "string"},
+                        "tagline": {"bsonType": "string"},
+                        "review": {"bsonType": "string"}
+                    }
+                }
+            }
+        },
+        "createdAt": {"bsonType": "date"},
+        "updatedAt": {"bsonType": "date"}
     }
 }
 
 
-# 5. CONTENT VERSIONS COLLECTION (optional history)
-version_schema = {
+# 4. ENQUIRIES COLLECTION
+# type "book"    -> sent from a book page (bookId = _id of the
+#                   books-category document in `works`)
+# type "gallery" -> sent from a gallery image
+# type "general" -> sent from anywhere else
+enquiries_schema = {
     "bsonType": "object",
     "required": [
-        "contentId", "snapshot", "createdAt"
+        "type", "firstName", "lastName",
+        "phone", "message", "isRead", "createdAt"
     ],
     "properties": {
-        "contentId": {"bsonType": "objectId"},
-        "snapshot": {"bsonType": "object"},
-        "createdBy": {"bsonType": "objectId"},
+        "type": {"enum": ["book", "general", "gallery"]},
+        "bookId": {"bsonType": "objectId"},
+        "bookName": {"bsonType": "string"},
+        "galleryId": {"bsonType": "objectId"},
+        "imageName": {"bsonType": "string"},
+        "firstName": {"bsonType": "string"},
+        "lastName": {"bsonType": "string"},
+        "phone": {"bsonType": "string"},
+        "email": {"bsonType": "string"},
+        "message": {"bsonType": "string"},
+        "isRead": {"bsonType": "bool"},
         "createdAt": {"bsonType": "date"}
     }
 }
 
 
+# 5. GALLERY COLLECTION
+_group_a = ["film_bw", "film_color", "digital"]
+_group_b = [
+    "published", "film_workshop",
+    "award_ceremony", "events", "travel"
+]
+
+gallery_schema = {
+    "bsonType": "object",
+    "required": [
+        "category", "imagePath",
+        "imageSource", "createdAt"
+    ],
+    "properties": {
+        "category": {"enum": _group_a + _group_b + ["personal"]},
+        "imagePath": {"bsonType": "string"},
+        "imageSource": {"enum": ["upload", "url"]},
+        "name": {"bsonType": "string"},
+        "description": {"bsonType": "string"},
+        "translations": {
+            "bsonType": "object",
+            "properties": {
+                "ta": {
+                    "bsonType": "object",
+                    "properties": {
+                        "name": {"bsonType": "string"},
+                        "description": {"bsonType": "string"}
+                    }
+                }
+            }
+        },
+        "createdBy": {"bsonType": "objectId"},
+        "createdAt": {"bsonType": "date"},
+        "updatedAt": {"bsonType": "date"}
+    },
+    # Per-group required fields
+    "anyOf": [
+        {
+            "properties": {"category": {"enum": _group_a}},
+            "required": ["name"]
+        },
+        {
+            "properties": {"category": {"enum": _group_b}},
+            "required": ["name", "description"]
+        },
+        {
+            "properties": {"category": {"enum": ["personal"]}}
+        }
+    ]
+}
+
+# 6. PODCAST CATEGORIES COLLECTION
+# (not named "categories": this script drops that old collection)
+podcast_category_schema = {
+    "bsonType": "object",
+    "required": ["name", "createdAt"],
+    "properties": {
+        "name": {"bsonType": "string"},
+        "translations": {
+            "bsonType": "object",
+            "properties": {
+                "ta": {
+                    "bsonType": "object",
+                    "properties": {"name": {"bsonType": "string"}}
+                }
+            }
+        },
+        "createdAt": {"bsonType": "date"},
+        "updatedAt": {"bsonType": "date"}
+    }
+}
+
 # Create collections and validators
-create_collection("contents", content_schema)
-create_collection("media_assets", media_schema)
 create_collection("users", user_schema)
-create_collection("categories", category_schema)
-create_collection("content_versions", version_schema)
+create_collection("works", works_schema)
+create_collection("testimonials", testimonial_schema)
+create_collection("enquiries", enquiries_schema)
+create_collection("gallery", gallery_schema)
+create_collection("podcast_categories", podcast_category_schema)
+
+
+# MIGRATION: books / articles -> works
+# Documents keep their original _id, so existing enquiries
+# (bookId) still point at the right book. The script can be
+# re-run safely. An old collection is only dropped after
+# every document has been copied.
+def migrate_into_works(source_name, transform):
+    if source_name not in db.list_collection_names():
+        return
+
+    source = db[source_name]
+    total = source.count_documents({})
+    moved = 0
+    now = datetime.now(timezone.utc)
+
+    for doc in source.find():
+        new_doc = transform(dict(doc), now)
+        db["works"].replace_one(
+            {"_id": new_doc["_id"]}, new_doc, upsert=True
+        )
+        moved += 1
+
+    if moved == total:
+        db.drop_collection(source_name)
+        print(f"Migrated {moved} docs and dropped: {source_name}")
+    else:
+        print(f"{source_name}: only {moved}/{total} copied, NOT dropped")
+
+
+def book_to_work(doc, now):
+    doc.pop("price", None)
+    doc["category"] = "books"
+    doc.setdefault("createdAt", now)
+    doc.setdefault("updatedAt", doc["createdAt"])
+    return doc
+
+
+def article_to_work(doc, now):
+    # Old articles used `category` for article/newspaper
+    doc["articleType"] = doc.pop("category", None) or "article"
+    doc["category"] = "article"
+    if not doc.get("name"):
+        doc["name"] = doc.pop("title", "") or ""
+    if not doc.get("description"):
+        doc["description"] = doc.pop("excerpt", "") or ""
+    for old_field in ("slug", "status", "type", "title", "excerpt"):
+        doc.pop(old_field, None)
+    doc.setdefault("createdAt", now)
+    doc.setdefault("updatedAt", doc["createdAt"])
+    return doc
+
+
+migrate_into_works("books", book_to_work)
+migrate_into_works("articles", article_to_work)
+
+# Version history is no longer used. Only dropped when empty,
+# so no data is ever lost.
+if "content_versions" in db.list_collection_names():
+    if db["content_versions"].count_documents({}) == 0:
+        db.drop_collection("content_versions")
+        print("Dropped unused collection: content_versions")
+    else:
+        print("content_versions still has documents, so it was NOT dropped")
 
 
 # INDEXES
-contents = db["contents"]
 
-# Unique URL per content item
-contents.create_index(
-    [("slug", ASCENDING)],
-    unique=True,
-    name="unique_content_slug"
-)
-
-# Public listings, sorted newest first
-contents.create_index(
-    [
-        ("status", ASCENDING),
-        ("type", ASCENDING),
-        ("publishedAt", DESCENDING),
-        ("_id", DESCENDING)
-    ],
-    name="public_content_listing"
-)
-
-# Featured homepage content
-contents.create_index(
-    [
-        ("status", ASCENDING),
-        ("featured", ASCENDING),
-        ("publishedAt", DESCENDING)
-    ],
-    name="featured_content"
-)
-
-# Category filters
-contents.create_index(
-    [
-        ("status", ASCENDING),
-        ("categoryIds", ASCENDING),
-        ("publishedAt", DESCENDING)
-    ],
-    name="content_by_category"
-)
-
-# Search by tags
-contents.create_index(
-    [("tags", ASCENDING)],
-    name="content_tags"
-)
-
-# Admin authentication and media lookup
+# Admin authentication
 db["users"].create_index(
     [("email", ASCENDING)],
     unique=True,
     name="unique_user_email"
 )
 
-db["categories"].create_index(
-    [("slug", ASCENDING)],
-    unique=True,
-    name="unique_category_slug"
-)
-
-db["media_assets"].create_index(
-    [("storageKey", ASCENDING)],
-    unique=True,
-    name="unique_media_storage_key"
-)
-
-db["content_versions"].create_index(
+# Works listed by category, newest first
+db["works"].create_index(
     [
-        ("contentId", ASCENDING),
+        ("category", ASCENDING),
         ("createdAt", DESCENDING)
     ],
-    name="content_revision_history"
+    name="works_by_category"
 )
 
+db["podcast_categories"].create_index(
+    [("name", ASCENDING)],
+    unique=True,
+    name="unique_podcast_category_name"
+)
 
-# Seed default categories without duplicates
-now = datetime.now(timezone.utc)
+db["testimonials"].create_index(
+    [("createdAt", DESCENDING)],
+    name="testimonials_newest_first"
+)
 
-default_categories = [
-    {
-        "name": "Articles",
-        "slug": "articles",
-        "description": "Written articles and essays",
-        "contentTypes": ["article"],
-        "sortOrder": 1
-    },
-    {
-        "name": "Stories",
-        "slug": "stories",
-        "description": "Personal stories and narratives",
-        "contentTypes": ["story"],
-        "sortOrder": 2
-    },
-    {
-        "name": "Literature",
-        "slug": "literature",
-        "description": "Poems and literary works",
-        "contentTypes": ["poem"],
-        "sortOrder": 3
-    },
-    {
-        "name": "Cinema",
-        "slug": "cinema",
-        "description": "Screenplays and film projects",
-        "contentTypes": ["screenplay", "project"],
-        "sortOrder": 4
-    },
-    {
-        "name": "Photography",
-        "slug": "photography",
-        "description": "Photographs and galleries",
-        "contentTypes": ["gallery"],
-        "sortOrder": 5
-    },
-    {
-        "name": "Podcasts",
-        "slug": "podcasts",
-        "description": "Podcast episodes and interviews",
-        "contentTypes": ["podcast"],
-        "sortOrder": 6
-    }
-]
+# Enquiries, newest first
+db["enquiries"].create_index(
+    [("createdAt", DESCENDING)],
+    name="enquiries_newest_first"
+)
 
-for category in default_categories:
-    db["categories"].update_one(
-        {"slug": category["slug"]},
-        {
-            "$setOnInsert": {
-                **category,
-                "createdAt": now
-            }
-        },
-        upsert=True
-    )
+db["gallery"].create_index(
+    [("category", ASCENDING), ("createdAt", DESCENDING)],
+    name="gallery_by_category"
+)
 
 print("\nDatabase initialization completed.")
 print("Collections:", db.list_collection_names())

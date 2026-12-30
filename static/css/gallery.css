@@ -16,12 +16,12 @@
 }
 
 
-SECTION .gallery-section {
+.gallery-section {
   padding: 5rem 0 7rem;
 }
 
 
-FILTER BAR .gallery-filter-bar {
+.gallery-filter-bar {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -298,4 +298,17 @@ FILTER BAR .gallery-filter-bar {
   .gallery-enquire-btn {
     transition: none;
   }
+}
+.gallery-img-wrap .wc-carousel {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.gallery-img-wrap .wc-carousel .wc-track img {
+  object-fit: contain;
+}
+
+.g-modal .wc-carousel .wc-track img {
+  max-height: none;
+  border-radius: 0;
 }

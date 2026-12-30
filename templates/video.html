@@ -59,27 +59,6 @@
 <script src="/static/js/section-typing.js"></script>
 <script src="/static/js/scroll-reveal.js"></script>
   <script>
-    // Optional per-video short descriptions (Tamil / English). Add more entries here as needed —
-    // any video ID not listed falls back to the generic description already in the HTML above.
-    const VIDEO_DESCRIPTIONS = {
-      'fRkTWds3OSw': {
-        en: 'A recorded conversation and appearance featuring Jeeva Ponnuchamy, shared publicly on YouTube.',
-        ta: 'யூடியூபில் பகிரப்பட்ட ஜீவா பொன்னுச்சாமியின் நேரடி உரையாடல் / தோற்றம்.'
-      },
-      '1AXT9dqZPw4': {
-        en: 'A recorded conversation and appearance featuring Jeeva Ponnuchamy, shared publicly on YouTube.',
-        ta: 'யூடியூபில் பகிரப்பட்ட ஜீவா பொன்னுச்சாமியின் நேரடி உரையாடல் / தோற்றம்.'
-      },
-      's6_1jPCgiNc': {
-        en: 'A recorded conversation and appearance featuring Jeeva Ponnuchamy, shared publicly on YouTube.',
-        ta: 'யூடியூபில் பகிரப்பட்ட ஜீவா பொன்னுச்சாமியின் நேரடி உரையாடல் / தோற்றம்.'
-      },
-      'L7m2BV5QzjM': {
-        en: 'A recorded conversation and appearance featuring Jeeva Ponnuchamy, shared publicly on YouTube.',
-        ta: 'யூடியூபில் பகிரப்பட்ட ஜீவா பொன்னுச்சாமியின் நேரடி உரையாடல் / தோற்றம்.'
-      }
-    };
-
     document.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const videoId = params.get('v');
@@ -88,7 +67,7 @@
       const backLink = document.getElementById('videoBackLink');
       if (backLink) {
         if (category === 'podcast') {
-          backLink.href = 'podcast.html';
+          backLink.href = '/podcast';
           const backSpan = backLink.querySelector('span');
           if (backSpan) {
             backSpan.setAttribute('data-en', '← Back to Podcast');
@@ -112,32 +91,52 @@
         return;
       }
 
-      // Description: prefer the local map, otherwise keep the generic fallback already in the HTML.
-      const desc = VIDEO_DESCRIPTIONS[videoId];
-      if (desc) {
-        descEl.setAttribute('data-en', desc.en);
-        descEl.setAttribute('data-ta', desc.ta);
-        const activeLang = document.querySelector('.lang-option.active');
-        descEl.textContent = (activeLang && activeLang.getAttribute('data-lang') === 'ta') ? desc.ta : desc.en;
+      // Load the player
+      frame.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`;
+
+      const isTamil = () => {
+        const active = document.querySelector('.lang-option.active');
+        return !!active && (active.id === 'tamilBtn' || active.getAttribute('data-lang') === 'ta');
+      };
+      function setBilingual(node, en, ta) {
+        node.setAttribute('data-en', en);
+        node.setAttribute('data-ta', ta || en);
+        node.textContent = isTamil() ? (ta || en) : en;
       }
 
-      // Load the player
-      frame.src = `https://www.youtube.com/embed/${videoId}`;
-      document.title = `Video — Jeeva Ponnuchamy`;
+      // Videos not saved in admin (e.g. interviews): use YouTube's own title.
+      function useYouTubeTitle() {
+        fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}&format=json`)
+          .then(res => res.ok ? res.json() : Promise.reject())
+          .then(data => {
+            if (data.title) {
+              titleEl.textContent = data.title;
+              document.title = `${data.title} — Jeeva Ponnuchamy`;
+            }
+            if (data.author_name) channelEl.textContent = data.author_name;
+          })
+          .catch(() => {
+            titleEl.textContent = 'Watch the video below';
+          });
+      }
 
-      // Fetch the real title (and channel name) via YouTube's public oEmbed endpoint
-      fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`)
+      // Title and description from the database
+      fetch(`/api/podcasts/video/${encodeURIComponent(videoId)}`)
         .then(res => res.ok ? res.json() : Promise.reject())
-        .then(data => {
-          if (data.title) {
-            titleEl.textContent = data.title;
-            document.title = `${data.title} — Jeeva Ponnuchamy`;
-          }
-          if (data.author_name) channelEl.textContent = data.author_name;
+        .then(ep => {
+          const ta = (ep.translations && ep.translations.ta) || {};
+          setBilingual(titleEl, ep.name, ta.name);
+          setBilingual(descEl, ep.description, ta.description);
+          document.title = `${titleEl.textContent} — Jeeva Ponnuchamy`;
+
+          document.addEventListener('click', (e) => {
+            if (!e.target.closest('.lang-option')) return;
+            setTimeout(() => [titleEl, descEl].forEach(n => {
+              n.textContent = n.getAttribute(isTamil() ? 'data-ta' : 'data-en');
+            }));
+          });
         })
-        .catch(() => {
-          titleEl.textContent = 'Watch the video below';
-        });
+        .catch(useYouTubeTitle);
     });
      const navbar = document.querySelector('.navbar');
 

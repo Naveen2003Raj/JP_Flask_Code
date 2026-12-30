@@ -1,0 +1,163 @@
+=====================================================================
+ JP PORTFOLIO - HOW IT WORKS
+=====================================================================
+ Bilingual (Tamil / English) portfolio for Jeeva Ponnuchamy.
+ Flask (Python) website + MongoDB database + an admin dashboard.
+
+
+1. PROJECT FILES
+---------------------------------------------------------------------
+ app.py              the whole backend: pages, API, login, image upload
+ db.py               connects to MongoDB (gives app.py the `db` object)
+ seed.py             first-time setup: admin login, indexes, sample items
+ requirements.txt    the Python packages to install
+ .env                your secrets (never share it, never put it in git)
+ HOW_IT_WORKS.txt    this file
+
+ templates/          HTML pages (Jinja)
+   index.html  about.html  works.html  gallery.html  podcast.html
+   video.html  article.html  books.html
+   partials/navbar.html  partials/footer.html
+   admin/login.html  admin/dashboard.html
+
+ static/
+   css/              main.css  global-animation.css  placeholder.css
+   js/               translations.js  lang.js  hero-typing.js
+                     scroll-reveal.js  section-typing.js  categories.js
+                     achievements.js  testimonials.js
+   img/              site pictures (J.png, P.png, intro/ ...)
+   uploads/          pictures uploaded from the dashboard
+                     (created automatically; see section 6)
+
+
+2. FIRST-TIME SETUP
+---------------------------------------------------------------------
+ 1. Create a virtual environment (once):
+        python -m venv venv
+        venv\Scripts\activate          (Windows)
+        source venv/bin/activate       (Linux / macOS)
+ 2. Install the packages:
+        pip install -r requirements.txt
+ 3. Create the .env file next to app.py. At minimum:
+        SECRET_KEY=any-long-random-text
+        ...plus the database link that db.py reads
+ 4. Create the admin login and indexes:
+        python seed.py
+    (it asks for an email and password; the password is stored hashed)
+    Want to see the site with some content first?
+        python seed.py --sample
+    Remove only that sample content later:
+        python seed.py --remove-sample
+ 5. Start the site:
+        python app.py
+    Open http://127.0.0.1:5000  and the admin at /admin/login
+
+
+3. HOW A PAGE LOADS
+---------------------------------------------------------------------
+ Visitor opens /works
+   -> Flask sends templates/works.html (an empty page layout)
+   -> the page's JavaScript calls the API, e.g. /api/works/editor?lang=en
+   -> app.py reads MongoDB and returns JSON
+   -> JavaScript builds the cards on the page
+ Text that never changes (menus, headings, buttons) comes from
+ static/js/translations.js, in English and Tamil. The language the visitor
+ picks is remembered in the browser and sent to the API as ?lang=en|ta.
+
+
+4. THE DATABASE (MongoDB collections)
+---------------------------------------------------------------------
+ users                admin logins (password stored as a hash)
+ works                works, books, articles and podcast episodes
+                      (told apart by the "category" field)
+ podcast_categories   podcast category names
+ testimonials         reviews
+ gallery              photographs
+ enquiries            messages sent from the contact / book forms
+
+ Which language is the "main" text?
+   works, books, podcast, gallery  -> English  (Tamil in translations.ta)
+   articles, testimonials          -> Tamil    (English in translations.en)
+ If a translation is missing, the site shows the main text.
+
+
+5. THE ADMIN DASHBOARD
+---------------------------------------------------------------------
+ /admin/login  -> email + password -> POST /api/login
+ After login the server remembers you in a signed cookie (SECRET_KEY).
+ Every /api/admin/... route refuses anyone who is not logged in as admin.
+ Add / edit / delete in the dashboard calls those routes.
+
+
+6. HOW IMAGES ARE STORED
+---------------------------------------------------------------------
+ UPLOADED IMAGE
+   - The dashboard sends the file to POST /api/admin/upload.
+   - The server checks type (jpg, jpeg, png, webp), size (3 MB each) and
+     the real file bytes, then saves the FILE on the server's disk:
+         static/uploads/<folder>/<random-name>.<ext>
+   - Only the path is saved in MongoDB, e.g.
+         /static/uploads/works/3f9a....jpg
+     The picture itself is never inside MongoDB.
+   - The file is deleted from disk when the image is removed from an
+     item or the item is deleted.
+   - IMPORTANT: keep static/uploads on a disk that survives deploys, and
+     back it up. Replacing the project folder would delete every upload.
+
+ IMAGE URL (pasted link)
+   - A full link such as https://example.com/photo.jpg is saved exactly
+     as typed, in the same list as uploaded pictures.
+   - Nothing is downloaded or copied; the other website still hosts it.
+     If that site removes or blocks it, the picture breaks.
+   - We never delete these, because we do not own the file.
+   - Podcast episodes use the YouTube thumbnail link automatically.
+
+ MANY IMAGES PER ITEM
+   - Each item keeps an ordered list: "images": [first, second, ...].
+   - The first one is the cover. "imagePath" always equals the first
+     image (older pages still read it).
+   - Up to 10 images per item. The dashboard shows previews in order,
+     lets you add more, remove, and drag to change the order; the final
+     list is saved when you press Save.
+
+ TELL THEM APART: a path starting with /static/uploads/ is our own file;
+ anything starting with http:// or https:// is someone else's.
+
+
+7. COMMON TASKS
+---------------------------------------------------------------------
+ Change the upload size or max images   app.py -> MAX_IMAGE, MAX_IMAGES_PER_ITEM
+ Add a new work category                add its name to WORK_CATEGORIES in
+                                        app.py and a tab on works.html
+ Add or change site text                static/js/translations.js
+                                        (keep English and Tamil keys equal)
+ Reset the admin password               python seed.py --reset-password
+ Move pictures to cloud storage         change only store_image() and
+                                        delete_local_images() in app.py
+
+
+8. GOING LIVE (production)
+---------------------------------------------------------------------
+ - Do not use "python app.py" on the live server. Use a real server:
+       gunicorn app:app            (Linux / macOS)
+       waitress-serve app:app      (Windows)
+ - Put the site on HTTPS, then add  SESSION_COOKIE_SECURE=1  to .env,
+   otherwise the admin login will not stay.
+ - Set a long, private SECRET_KEY. Changing it logs everyone out.
+ - Keep static/uploads on persistent storage and back it up, together
+   with a MongoDB backup.
+ - Remove ADMIN_EMAIL / ADMIN_PASSWORD from .env after running seed.py.
+
+
+9. TROUBLESHOOTING
+---------------------------------------------------------------------
+ "The session is unavailable"        SECRET_KEY is missing in .env
+ Login works but does not stay        on HTTPS: add SESSION_COOKIE_SECURE=1;
+                                      on http://: remove it
+ Upload says "too large"              file over 3 MB, or more than 10 files
+ Pictures vanished after a deploy     static/uploads was not kept (see 6)
+ Gallery picture added by URL missing the other site blocked our server,
+                                      or the link is not a direct image link
+ Text shows in the wrong language     a key is missing in one language of
+                                      translations.js
+=====================================================================

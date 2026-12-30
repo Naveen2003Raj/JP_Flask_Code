@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book — Jeeva Ponnuchamy</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/global-animation.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script>document.documentElement.classList.add("js-typewrite-ready");</script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Noto+Serif+Tamil:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        .book-page {
+            padding: 7rem 0 3rem;
+        }
+
+        .bk-back {
+            display: inline-block;
+            margin-bottom: 1.75rem;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.8rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent-light, #a78bfa);
+            text-decoration: none;
+        }
+
+        .bk-layout {
+            display: grid;
+            grid-template-columns: minmax(260px, 420px) 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        .bk-layout[hidden],
+        .bk-full[hidden],
+        .bk-notfound[hidden],
+        .bk-tagline[hidden] {
+            display: none;
+        }
+
+        /* ---------- carousel ---------- */
+        .bk-carousel {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 3 / 4;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: #1a1a1a;
+            touch-action: pan-y;
+            outline: none;
+        }
+
+        .bk-track {
+            display: flex;
+            height: 100%;
+            transition: transform 0.45s ease;
+        }
+
+        .bk-slide {
+            min-width: 100%;
+            height: 100%;
+        }
+
+        .bk-slide img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .bk-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 2.4rem;
+            height: 2.4rem;
+            border: 0;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: #fff;
+            background: rgba(0, 0, 0, 0.55);
+        }
+
+        .bk-nav:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .bk-prev {
+            left: 0.6rem;
+        }
+
+        .bk-next {
+            right: 0.6rem;
+        }
+
+        .bk-dots {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0.75rem;
+            display: flex;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .bk-dot {
+            width: 8px;
+            height: 8px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .bk-dot.active {
+            background: #fff;
+        }
+
+        /* ---------- right column ---------- */
+        .bk-badge {
+            display: inline-block;
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #1a1a1a;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .bk-title {
+            margin: 1rem 0 0.5rem;
+            font-size: clamp(2rem, 4.5vw, 3.1rem);
+            line-height: 1.2;
+            font-weight: 400;
+        }
+
+        .bk-author {
+            margin: 0 0 1.25rem;
+            font-size: 1.05rem;
+            opacity: 0.85;
+        }
+
+        .bk-tagline {
+            margin: 0 0 1.5rem;
+            padding-left: 1.1rem;
+            border-left: 3px solid rgba(255, 255, 255, 0.3);
+            font-size: 1.15rem;
+            line-height: 1.7;
+            opacity: 0.8;
+        }
+
+        .bk-price {
+            margin: 0 0 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .bk-enquire {
+            display: inline-block;
+            padding: 1rem 1.75rem;
+            border: 0;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #fff;
+            color: #0a0a0a;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .bk-enquire:hover {
+            background: #e8e8e8;
+        }
+
+        /* ---------- full details ---------- */
+        .bk-full {
+            padding: 2rem 0 5rem;
+        }
+
+        .bk-full-inner {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .bk-label {
+            display: block;
+            margin-bottom: 2rem;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
+        .bk-desc p {
+            margin: 0 0 1.25rem;
+            font-size: 1.1rem;
+            line-height: 1.9;
+            white-space: pre-line;
+        }
+
+        .bk-desc p:first-child::first-letter {
+            float: left;
+            padding: 0.1rem 0.5rem 0 0;
+            font-size: 3.6rem;
+            line-height: 0.9;
+            font-weight: 700;
+        }
+
+        .bk-notfound {
+            padding: 4rem 0;
+            text-align: center;
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        /* ---------- enquiry modal ---------- */
+        .bk-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+        }
+
+        .bk-modal[hidden] {
+            display: none;
+        }
+
+        .bk-modal-box {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 1.75rem;
+            border-radius: 14px;
+            background: var(--bg-secondary, #15151b);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+        }
+
+        .bk-modal-close {
+            position: absolute;
+            top: 0.7rem;
+            right: 0.7rem;
+            width: 2.1rem;
+            height: 2.1rem;
+            border: 0;
+            border-radius: 50%;
+            cursor: pointer;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .bk-modal h3 {
+            margin: 0 2rem 0.25rem 0;
+            font-size: 1.35rem;
+        }
+
+        .bk-modal-book {
+            margin: 0 0 1.25rem;
+            opacity: 0.7;
+            font-size: 0.95rem;
+        }
+
+        .bk-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .bk-form label {
+            display: block;
+            margin: 0.9rem 0 0.35rem;
+            font-size: 0.85rem;
+            opacity: 0.85;
+        }
+
+        .bk-form input,
+        .bk-form textarea {
+            width: 100%;
+            padding: 0.75rem 0.85rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.05);
+            color: inherit;
+            font: inherit;
+        }
+
+        .bk-form input:focus,
+        .bk-form textarea:focus {
+            outline: 2px solid var(--accent-light, #a78bfa);
+            outline-offset: 1px;
+        }
+
+        /* honeypot: hidden from people, visible to bots */
+        .bk-hp {
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+
+        .bk-send {
+            width: 100%;
+            margin-top: 1.25rem;
+        }
+
+        .bk-send:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .bk-msg {
+            margin-top: 0.9rem;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .bk-msg.ok {
+            color: #5be39a;
+        }
+
+        .bk-msg.err {
+            color: #ff6b6b;
+        }
+
+        @media (max-width: 820px) {
+            .bk-layout {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            .bk-carousel { position: relative; top: 0; }
+        }
+
+        @media (max-width: 480px) {
+            .bk-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+        /* ---------- description column ---------- */
+.bk-carousel { position: sticky; top: 6rem; }
+
+.bk-label {
+    display: block;
+    margin: 2rem 0 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.bk-desc p {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+    line-height: 1.85;
+    white-space: pre-line;
+}
+
+.bk-desc p:first-child::first-letter {
+    float: none;
+    padding: 0;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: inherit;
+}
+
+.bk-enquire { margin-top: 1.5rem; }
+
+/* ---------- enquiry modal ---------- */
+@keyframes bkFadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bkFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes bkBoxIn {
+    from { opacity: 0; transform: translateY(28px) scale(0.95); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes bkBoxOut {
+    from { opacity: 1; transform: none; }
+    to   { opacity: 0; transform: translateY(16px) scale(0.97); }
+}
+
+.bk-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(4px);
+}
+.bk-modal[hidden] { display: none; }
+
+.bk-modal.is-open { animation: bkFadeIn 0.25s ease both; }
+.bk-modal.is-open .bk-modal-box { animation: bkBoxIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.bk-modal.is-closing { animation: bkFadeOut 0.2s ease both; }
+.bk-modal.is-closing .bk-modal-box { animation: bkBoxOut 0.2s ease both; }
+
+.bk-modal-box {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    background: var(--bg-secondary, #15151b);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+
+.bk-modal-close {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+.bk-modal-close:hover { background: rgba(255, 255, 255, 0.2); transform: rotate(90deg); }
+
+.bk-modal-head {
+    padding: 1.75rem 1.75rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.bk-modal-head h3 { margin: 0 2.5rem 0.35rem 0; font-size: 1.4rem; font-weight: 500; }
+.bk-modal-book { margin: 0; opacity: 0.7; font-size: 0.95rem; }
+
+.bk-modal-body { padding: 0.5rem 1.75rem 1.75rem; }
+
+.bk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+.bk-form label {
+    display: block;
+    margin: 1rem 0 0.35rem;
+    font-size: 0.82rem;
+    opacity: 0.85;
+}
+
+.bk-form input,
+.bk-form textarea {
+    width: 100%;
+    padding: 0.8rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.04);
+    color: inherit;
+    font: inherit;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+.bk-form input:focus,
+.bk-form textarea:focus {
+    outline: none;
+    border-color: var(--accent-light, #a78bfa);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+/* honeypot: hidden from people, visible to bots */
+.bk-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.bk-send { width: 100%; margin-top: 1.5rem; }
+.bk-send:disabled { opacity: 0.6; cursor: wait; }
+
+.bk-msg { margin-top: 0.9rem; font-size: 0.92rem; line-height: 1.5; }
+.bk-msg.ok { color: #5be39a; }
+.bk-msg.err { color: #ff6b6b; }
+
+@media (prefers-reduced-motion: reduce) {
+    .bk-modal.is-open, .bk-modal.is-closing,
+    .bk-modal.is-open .bk-modal-box, .bk-modal.is-closing .bk-modal-box { animation: none; }
+}
+    </style>
+</head>
+
+<body>
+
+    <!-- Ambient Glow Overlay -->
+    <div class="bg-glow"></div>
+
+    <!-- NAVBAR -->
+    {% include "partials/navbar.html" %}
+
+           <!-- BOOK DETAILS -->
+    <section class="book-page">
+        <div class="container">
+
+            <div class="reveal-left" data-typewrite-group data-i18n-section="booksPage">
+    <a class="bk-back" href="/works?tab=books">
+        <span data-typewrite data-key="back"></span>
+    </a>
+</div>
+
+            <div class="bk-layout" id="bkLayout" hidden>
+
+                <div class="bk-carousel reveal-left" id="bkCarousel" tabindex="0" aria-roledescription="carousel"></div>
+
+                <div class="bk-info" id="bkInfo"></div>
+
+            </div>
+
+            <p class="bk-notfound" id="bkNotFound" hidden></p>
+
+        </div>
+    </section>
+    <!-- ENQUIRY MODAL -->
+    <div class="bk-modal" id="bkModal" hidden role="dialog" aria-modal="true" aria-labelledby="bkModalTitle">
+        <div class="bk-modal-box">
+            <button type="button" class="bk-modal-close" id="bkModalClose" aria-label="Close">✕</button>
+
+            <div class="bk-modal-head">
+                <h3 id="bkModalTitle" data-t="enqTitle">Enquire about this book</h3>
+                <p class="bk-modal-book" id="bkModalBook"></p>
+            </div>
+
+            <form class="bk-form bk-modal-body" id="bkForm" novalidate>
+
+                <div class="bk-row">
+                    <div>
+                        <label for="bk_first" data-t="firstName">First name *</label>
+                        <input id="bk_first" maxlength="50" autocomplete="given-name" required>
+                    </div>
+                    <div>
+                        <label for="bk_last" data-t="lastName">Last name *</label>
+                        <input id="bk_last" maxlength="50" autocomplete="family-name" required>
+                    </div>
+                </div>
+
+                <div class="bk-row">
+                    <div>
+                        <label for="bk_phone" data-t="phone">Phone number *</label>
+                        <input id="bk_phone" type="tel" maxlength="20" autocomplete="tel" required>
+                    </div>
+                    <div>
+                        <label for="bk_email" data-t="email">Email (optional)</label>
+                        <input id="bk_email" type="email" maxlength="150" autocomplete="email">
+                    </div>
+                </div>
+
+                <label for="bk_message" data-t="message">Message *</label>
+                <textarea id="bk_message" rows="4" maxlength="1000" required></textarea>
+
+                <!-- honeypot -->
+                <div class="bk-hp" aria-hidden="true">
+                    <label for="bk_website">Website</label>
+                    <input id="bk_website" tabindex="-1" autocomplete="off">
+                </div>
+
+                <button type="submit" class="bk-enquire bk-send" id="bkSend" data-t="send">Send enquiry</button>
+                <div class="bk-msg" id="bkMsg" role="status"></div>
+            </form>
+        </div>
+    </div>
+
+    {% include "partials/footer.html" %}
+
+<script src="/static/js/translations.js"></script>
+<script src="/static/js/lang.js"></script>
+<script src="/static/js/scroll-reveal.js"></script>
+<script src="/static/js/section-typing.js"></script>
+
+    <script>
+               document.addEventListener("DOMContentLoaded", function () {
+
+           const TEXT = {};
+["en", "ta"].forEach(l => {
+    const tr = translations[l], b = tr.booksPage, e = tr.enquiry;
+    TEXT[l] = {
+        back: b.back, badge: b.badge, by: tr.common.by, enquire: b.enquire,
+        about: b.about, enqTitle: b.enquiryTitle, send: b.send, notFound: b.notFound,
+        firstName: e.firstName, lastName: e.lastName, phone: e.phone,
+        email: e.email, message: e.message, sending: e.sending,
+        required: e.required, success: e.success, fail: e.fail
+    };
+});
+            const FALLBACK_IMG = "https://picsum.photos/seed/books/800/1000";
+            const AUTOPLAY_MS = 4000;
+            const bookId = new URLSearchParams(location.search).get("id");
+
+            const $ = id => document.getElementById(id);
+            const layout = $("bkLayout");
+            const carousel = $("bkCarousel");
+            const info = $("bkInfo");
+            const notFound = $("bkNotFound");
+            const modal = $("bkModal");
+            const form = $("bkForm");
+            const msg = $("bkMsg");
+            const sendBtn = $("bkSend");
+
+            const reduceMotion =
+                window.matchMedia &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            let lang = getLang();
+            let book = null;
+
+            function getLang() {
+                return localStorage.getItem("site-lang") === "ta" ? "ta" : "en";
+            }
+
+            const t = key => TEXT[lang][key];
+                        function make(tag, className, text) {
+                const node = document.createElement(tag);
+                if (className) node.className = className;
+                if (text !== undefined) node.textContent = text;
+                return node;
+            }
+
+            /* element that section-typing.js will type */
+            function typed(tag, className, text) {
+                const node = make(tag, className, text);
+                node.setAttribute("data-typewrite", "");
+                return node;
+            }
+
+            /* registers groups created after page load (same hook the Works page uses) */
+            function registerTyping(root) {
+                if (typeof window.observeTypewriteGroups === "function") {
+                    window.observeTypewriteGroups(root);
+                    return;
+                }
+                /* safety: never leave text hidden if the hook is missing */
+                root.querySelectorAll("[data-typewrite]").forEach(el => {
+                    el.classList.add("typewrite-done");
+                });
+            }
+
+
+            /* =========================================================
+               STATIC TEXT (labels follow the site language)
+               ========================================================= */
+
+            function applyStaticText() {
+                document.documentElement.lang = lang;
+                document.querySelectorAll("[data-t]").forEach(el => {
+                    el.textContent = t(el.dataset.t);
+                });
+            }
+
+
+            /* =========================================================
+               CAROUSEL (auto-slides when there is more than one image)
+               ========================================================= */
+
+            const state = { go: null, count: 0, index: 0, timer: null, paused: false };
+
+            function stopAuto() {
+                clearInterval(state.timer);
+                state.timer = null;
+            }
+
+            function startAuto() {
+                stopAuto();
+                if (state.count < 2 || reduceMotion) return;
+                state.timer = setInterval(function () {
+                    if (state.paused || document.hidden || !modal.hidden) return;
+                    state.go(state.index + 1);
+                }, AUTOPLAY_MS);
+            }
+
+            /* user actions move the slide and restart the timer */
+            function userGo(n) {
+                state.go(n);
+                startAuto();
+            }
+
+            function buildCarousel(images) {
+
+                stopAuto();
+                carousel.innerHTML = "";
+
+                const list = images.length ? images : [FALLBACK_IMG];
+                state.count = list.length;
+                state.index = 0;
+
+                const track = document.createElement("div");
+                track.className = "bk-track";
+
+                list.forEach((src, i) => {
+                    const slide = document.createElement("div");
+                    slide.className = "bk-slide";
+                    const img = document.createElement("img");
+                    img.src = src;
+                    img.alt = (book ? book.name : "Book") + " " + (i + 1);
+                    img.loading = i === 0 ? "eager" : "lazy";
+                    img.onerror = function () {
+                        img.onerror = null;
+                        img.src = FALLBACK_IMG;
+                    };
+                    slide.appendChild(img);
+                    track.appendChild(slide);
+                });
+
+                carousel.appendChild(track);
+
+                const dots = [];
+
+                state.go = function (n) {
+                    state.index = (n + list.length) % list.length;
+                    track.style.transform = "translateX(-" + state.index * 100 + "%)";
+                    dots.forEach((d, i) => d.classList.toggle("active", i === state.index));
+                };
+
+                if (list.length > 1) {
+
+                    const prev = document.createElement("button");
+                    prev.type = "button";
+                    prev.className = "bk-nav bk-prev";
+                    prev.setAttribute("aria-label", "Previous image");
+                    prev.textContent = "‹";
+                    prev.addEventListener("click", () => userGo(state.index - 1));
+
+                    const next = document.createElement("button");
+                    next.type = "button";
+                    next.className = "bk-nav bk-next";
+                    next.setAttribute("aria-label", "Next image");
+                    next.textContent = "›";
+                    next.addEventListener("click", () => userGo(state.index + 1));
+
+                    const dotBox = document.createElement("div");
+                    dotBox.className = "bk-dots";
+                    list.forEach((_, i) => {
+                        const dot = document.createElement("button");
+                        dot.type = "button";
+                        dot.className = "bk-dot";
+                        dot.setAttribute("aria-label", "Image " + (i + 1));
+                        dot.addEventListener("click", () => userGo(i));
+                        dotBox.appendChild(dot);
+                        dots.push(dot);
+                    });
+
+                    carousel.append(prev, next, dotBox);
+                }
+
+                state.go(0);
+                startAuto();
+
+            }
+
+            /* pause while the pointer or keyboard focus is on the carousel */
+            carousel.addEventListener("mouseenter", () => { state.paused = true; });
+            carousel.addEventListener("mouseleave", () => { state.paused = false; });
+            carousel.addEventListener("focusin", () => { state.paused = true; });
+            carousel.addEventListener("focusout", () => { state.paused = false; });
+
+            /* keyboard + swipe (attached once) */
+            carousel.addEventListener("keydown", function (e) {
+                if (state.count < 2 || !state.go) return;
+                if (e.key === "ArrowLeft") userGo(state.index - 1);
+                if (e.key === "ArrowRight") userGo(state.index + 1);
+            });
+
+            let swipeX = null;
+
+            carousel.addEventListener("pointerdown", function (e) {
+                swipeX = e.clientX;
+            });
+
+            carousel.addEventListener("pointerup", function (e) {
+                if (swipeX === null || state.count < 2 || !state.go) return;
+                const dx = e.clientX - swipeX;
+                swipeX = null;
+                if (Math.abs(dx) > 40) {
+                    userGo(state.index + (dx < 0 ? 1 : -1));
+                }
+            });
+
+            carousel.addEventListener("pointercancel", function () {
+                swipeX = null;
+            });
+
+
+            /* =========================================================
+               RENDER THE BOOK
+               ========================================================= */
+
+            function showNotFound() {
+                stopAuto();
+                applyStaticText();
+                layout.hidden = true;
+                notFound.textContent = t("notFound");
+                notFound.hidden = false;
+            }
+
+                       function render() {
+
+                applyStaticText();
+
+                if (!book) return;
+
+                const fontClass = lang === "ta" ? " font-tamil" : "";
+
+                document.title = book.name + " — Jeeva Ponnuchamy";
+                $("bkModalBook").textContent = book.name;
+
+                /* rebuilt on every load, so each language types fresh */
+                info.innerHTML = "";
+
+                /* group 1: badge, title, author, tagline (typed) */
+                const head = make("div", "reveal-left");
+                head.setAttribute("data-typewrite-group", "");
+                head.append(typed("span", "bk-badge", t("badge")));
+                head.append(typed("h1", "bk-title font-serif" + fontClass, book.name));
+                if (book.author) {
+                    head.append(typed("p", "bk-author" + fontClass, t("by") + " " + book.author));
+                }
+                if (book.tagline) {
+                    head.append(typed("blockquote", "bk-tagline font-serif" + fontClass, book.tagline));
+                }
+
+                /* group 2: "About the book" label (typed) */
+                const aboutGroup = make("div", "reveal-left");
+                aboutGroup.setAttribute("data-typewrite-group", "");
+                aboutGroup.append(typed("span", "bk-label", t("about")));
+
+                /* description paragraphs slide in, like the article body */
+                const desc = make("div", "bk-desc" + fontClass);
+                String(book.description || "")
+                    .split(/\n\s*\n/)
+                    .map(p => p.trim())
+                    .filter(Boolean)
+                    .forEach((p, i) => {
+                        desc.appendChild(make(
+                            "p",
+                            (i % 2 ? "reveal-right" : "reveal-left") + " reveal-delay-" + ((i % 6) + 1),
+                            p
+                        ));
+                    });
+
+                /* group 3: Enquire button (typed) */
+                const btnGroup = make("div", "reveal-left");
+                btnGroup.setAttribute("data-typewrite-group", "");
+                const btn = typed("button", "bk-enquire", t("enquire"));
+                btn.type = "button";
+                btn.addEventListener("click", openModal);
+                btnGroup.appendChild(btn);
+
+                info.append(head, aboutGroup, desc, btnGroup);
+
+                registerTyping(info);
+
+                if (typeof window.observeRevealElements === "function") {
+                    window.observeRevealElements();
+                }
+
+            }
+
+            async function loadBook() {
+
+                if (!bookId) {
+                    showNotFound();
+                    return;
+                }
+
+                try {
+                    const res = await fetch(
+                        "/api/books/" + encodeURIComponent(bookId) + "?lang=" + lang
+                    );
+                    if (!res.ok) {
+                        book = null;
+                        showNotFound();
+                        return;
+                    }
+                    book = await res.json();
+                } catch (err) {
+                    console.error(err);
+                    book = null;
+                    showNotFound();
+                    return;
+                }
+
+                notFound.hidden = true;
+                layout.hidden = false;
+
+                buildCarousel(Array.isArray(book.images) ? book.images : []);
+                render();
+
+            }
+
+
+            /* =========================================================
+               ENQUIRY MODAL (fade + scale)
+               ========================================================= */
+
+            let lastFocus = null;
+            let autoCloseTimer = null;
+
+            function setMsg(kind, text) {
+                msg.className = "bk-msg " + kind;
+                msg.textContent = text;
+            }
+
+            function openModal() {
+                lastFocus = document.activeElement;
+                clearTimeout(autoCloseTimer);
+                setMsg("", "");
+                modal.classList.remove("is-closing");
+                modal.hidden = false;
+                void modal.offsetWidth;            // restart the animation each time
+                modal.classList.add("is-open");
+                document.body.style.overflow = "hidden";
+                setTimeout(() => $("bk_first").focus(), 60);
+            }
+
+            function closeModal() {
+                clearTimeout(autoCloseTimer);
+                if (modal.hidden || modal.classList.contains("is-closing")) return;
+                modal.classList.remove("is-open");
+                modal.classList.add("is-closing");
+                setTimeout(function () {
+                    modal.hidden = true;
+                    modal.classList.remove("is-closing");
+                    document.body.style.overflow = "";
+                    if (lastFocus && lastFocus.focus) lastFocus.focus();
+                }, 200);
+            }
+
+    
+            $("bkModalClose").addEventListener("click", closeModal);
+
+            modal.addEventListener("click", function (e) {
+                if (e.target === modal) closeModal();
+            });
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape" && !modal.hidden) closeModal();
+            });
+
+            form.addEventListener("submit", async function (e) {
+
+                e.preventDefault();
+                if (!book) return;
+
+                const payload = {
+                    bookId: book._id,
+                    firstName: $("bk_first").value.trim(),
+                    lastName: $("bk_last").value.trim(),
+                    phone: $("bk_phone").value.trim(),
+                    email: $("bk_email").value.trim(),
+                    message: $("bk_message").value.trim(),
+                    website: $("bk_website").value
+                };
+
+                if (!payload.firstName || !payload.lastName ||
+                    !payload.phone || !payload.message) {
+                    setMsg("err", t("required"));
+                    return;
+                }
+
+                sendBtn.disabled = true;
+                sendBtn.textContent = t("sending");
+                setMsg("", "");
+
+                try {
+
+                    const res = await fetch("/api/enquiries", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (res.ok) {
+                        form.reset();
+                        setMsg("ok", t("success"));
+                        autoCloseTimer = setTimeout(closeModal, 2600);
+                    } else {
+                        const err = await res.json().catch(() => ({}));
+                        setMsg(
+                            "err",
+                            res.status === 400 && err.error && lang === "en"
+                                ? err.error
+                                : t("fail")
+                        );
+                    }
+
+                } catch (err) {
+                    console.error(err);
+                    setMsg("err", t("fail"));
+                } finally {
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = t("send");
+                }
+
+            });
+
+
+            /* =========================================================
+               START + LANGUAGE SWITCH
+               ========================================================= */
+
+            applyStaticText();
+            loadBook();
+
+                       document.addEventListener("languageChanged", function (e) {
+                lang = (e.detail && e.detail.language) === "ta" ? "ta" : "en";
+                info.innerHTML = "";
+                loadBook();
+            });
+        });
+           
+
+        /* =============================================================
+           MOBILE MENU
+           ============================================================= */
+
+        const mobileToggle = document.querySelector('.mobile-toggle');
+        const navLinksList = document.querySelector('.nav-links');
+
+        if (mobileToggle && navLinksList) {
+            mobileToggle.addEventListener('click', () => {
+                const isOpen = navLinksList.classList.toggle('open');
+                mobileToggle.setAttribute('aria-expanded', isOpen);
+                mobileToggle.textContent = isOpen ? '✕' : '☰';
+            });
+
+            navLinksList.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    navLinksList.classList.remove('open');
+                    mobileToggle.textContent = '☰';
+                });
+            });
+        }
+    </script>
+</body>
+
+</html>

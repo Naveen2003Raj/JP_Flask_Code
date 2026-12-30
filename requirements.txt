@@ -1,3 +1,26 @@
-Flask>=2.2
-pymongo>=4.6
-python-dotenv>=1.0
+# =====================================================================
+#  JP PORTFOLIO - PYTHON PACKAGES
+#  Install everything with:   pip install -r requirements.txt
+#  (do this inside a virtual environment, see HOW_IT_WORKS.txt)
+# =====================================================================
+
+# Web framework (also installs Werkzeug, which app.py uses for password hashing)
+Flask>=3.0,<4
+
+# MongoDB driver (bson, used by app.py, comes with it)
+pymongo>=4.6,<5
+
+# Needed for MongoDB Atlas links that start with  mongodb+srv://
+# (newer pymongo versions already include it; listing it is harmless)
+dnspython>=2.4,<3
+
+# Used by app.py to fetch gallery images that were added by URL
+requests>=2.31,<3
+
+# Reads the .env file (SECRET_KEY, database link, admin login for seed.py)
+python-dotenv>=1.0,<2
+
+# Production web server (Linux / macOS only). Run with:  gunicorn app:app
+# On Windows use  waitress  instead:  pip install waitress
+#                                     waitress-serve --port=8000 app:app
+gunicorn>=21,<24
